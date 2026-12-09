@@ -1,0 +1,960 @@
+{
+'use strict';
+const C = window.COURSE, L = window.LESSONS, TS = window.TESTS, V = window.VOCAB, SC = window.SCENES || {}, EX = window.EXAMS || [];
+const CFG = window.BREZN_CONFIG || {};
+const $app = document.getElementById('app');
+const PASS = 70, OUT = 80, SPEAK_PASS = 60, NEW_PER_DAY = 20;
+const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+
+/* ---------- helpers ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => Date.now();
+const dayNum = (t) => { const d = new Date(t || Date.now()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+const words = s => (String(s || '').trim().match(/\S+/g) || []).length;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* [[shown|meaning]] or [[shown|meaning|dictionary form]] → highlighted word */
+const hl = html => String(html || '').replace(/\[\[([^\]|]+)\|([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, shown, en, dict) =>
+  `<mark class="w" tabindex="0" role="button" data-de="${esc(dict || shown)}" data-en="${esc(en)}">${shown}</mark>`);
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2000); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+
+/* ---------- state ---------- */
+const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {} });
+const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act'];
+const Sync = { sb: null, user: null, name: '', isAdmin: false, timer: null, busy: false, again: false, ready: false, recovery: false };
+const Cloud = { ref: null, timer: null, busy: false, again: false };
+const localKey = () => Sync.user ? 'brezn-u-' + Sync.user.id : 'brezn-guest';
+function readLocal(key) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+let st = blank();
+(function boot() {
+  let g = readLocal('brezn-guest');
+  if (!g) { const old = readLocal('deutsch-taeglich-v1'); if (old) g = old; }
+  if (g) st = Object.assign(blank(), g);
+})();
+function merge(r) {
+  if (!r || typeof r !== 'object') return;
+  for (const k of MERGE_KEYS) {
+    const a = st[k] || (st[k] = {}), b = r[k] || {};
+    for (const id in b) {
+      const x = a[id], y = b[id];
+      if (y == null) continue;
+      if (x == null) { a[id] = y; continue; }
+      if (k === 'scores') a[id] = { best: Math.max(x.best || 0, y.best || 0), last: ((y.t || 0) > (x.t || 0) ? y : x).last, t: Math.max(x.t || 0, y.t || 0) };
+      else if (k === 'act') a[id] = (x || 0) + 0 >= (y || 0) ? x : y;
+      else if ((y.t || 0) > (x.t || 0)) a[id] = y;
+    }
+  }
+}
+const hasData = s => s && MERGE_KEYS.some(k => s[k] && Object.keys(s[k]).length);
+function persist() { try { localStorage.setItem(localKey(), JSON.stringify(st)); } catch (e) { } }
+function save() {
+  st.act[dayNum()] = (st.act[dayNum()] || 0) + 1;
+  persist();
+  if (Sync.user) { clearTimeout(Sync.timer); Sync.timer = setTimeout(sbPush, 1500); }
+  if (Cloud.ref) { clearTimeout(Cloud.timer); Cloud.timer = setTimeout(cloudPush, 1500); }
+  updateDue();
+}
+
+/* ---------- Supabase login & sync (GitHub site) ---------- */
+async function sbInit() {
+  if (inClaude || !CFG.supabaseUrl || !CFG.supabaseKey) return;
+  try {
+    if (!window.supabase) await loadScript('vendor/supabase.js');
+    Sync.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    Sync.sb.auth.onAuthStateChange((ev, session) => {
+      if (ev === 'PASSWORD_RECOVERY') { Sync.recovery = true; location.hash = '#reset'; route(); }
+      if (ev === 'SIGNED_OUT') { Sync.user = null; Sync.isAdmin = false; st = Object.assign(blank(), readLocal('brezn-guest') || {}); route(); }
+    });
+    const { data } = await Sync.sb.auth.getSession();
+    Sync.ready = true;
+    if (data && data.session) await onLogin(data.session.user, false); else route();
+  } catch (e) { Sync.ready = false; }
+}
+async function onLogin(user, fresh) {
+  const guest = st;
+  Sync.user = user;
+  st = Object.assign(blank(), readLocal(localKey()) || {});
+  let firstTime = false;
+  try {
+    const { data, error } = await Sync.sb.from('progress').select('state, display_name').eq('user_id', user.id).maybeSingle();
+    if (!error) {
+      if (data && data.state) merge(data.state); else firstTime = true;
+      Sync.name = (data && data.display_name) || (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0];
+    }
+  } catch (e) { }
+  if ((fresh || firstTime) && hasData(guest)) { merge(guest); try { localStorage.removeItem('brezn-guest'); } catch (e) { } if (fresh) toast('Dein bisheriger Fortschritt ist jetzt in deinem Konto.'); }
+  persist();
+  await sbPush();
+  try { const a = await Sync.sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(); Sync.isAdmin = !!(a && a.data); } catch (e) { }
+  route();
+}
+async function sbPush() {
+  if (!Sync.user || !Sync.sb) return;
+  if (Sync.busy) { Sync.again = true; return; }
+  Sync.busy = true;
+  try { await Sync.sb.from('progress').upsert({ user_id: Sync.user.id, email: Sync.user.email, display_name: Sync.name, state: st, updated_at: new Date().toISOString() }); } catch (e) { }
+  Sync.busy = false;
+  if (Sync.again) { Sync.again = false; sbPush(); }
+}
+
+/* ---------- Claude artifact sync (claude.ai link) ---------- */
+async function cloudPush() {
+  if (!Cloud.ref) return;
+  if (Cloud.busy) { Cloud.again = true; return; }
+  Cloud.busy = true;
+  try { await Cloud.ref.set({ state: JSON.stringify(st), t: now() }); } catch (e) { }
+  Cloud.busy = false;
+  if (Cloud.again) { Cloud.again = false; cloudPush(); }
+}
+async function cloudInit(tries) {
+  try {
+    if (!inClaude) return;
+    const db = await window.claude.use('db'); if (!db) return;
+    const user = await window.claude.use('user'); if (!user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.collection('data/users/' + id).doc('progress');
+    const snap = await ref.get();
+    if (snap.metadata && snap.metadata.fromCache) { if ((tries || 0) < 3) setTimeout(() => cloudInit((tries || 0) + 1), 5000); return; }
+    if (snap.exists) { const d = snap.data(); if (d && d.state) { merge(JSON.parse(d.state)); persist(); route(); } }
+    Cloud.ref = ref; cloudPush();
+  } catch (e) { }
+}
+
+/* ---------- course logic ---------- */
+const DAYS = C.days;
+const itemDay = {};
+DAYS.forEach(d => d.items.forEach(it => { itemDay[it] = d.n; }));
+const levelOf = id => (L[id] && L[id].level) || (TS[id] && TS[id].level) || '';
+const best = id => (st.scores[id] && st.scores[id].best) || 0;
+const has = id => !!st.scores[id];
+const outLevel = lv => !!(st.flags['out:' + lv] && st.flags['out:' + lv].v);
+function itemDone(it) {
+  const [k, id] = it.split(':');
+  if (k === 'L') return best(id) >= PASS || outLevel(levelOf(id));
+  if (k === 'T') return best(id) >= PASS || (TS[id] && TS[id].kind === 'unit' && outLevel(TS[id].level));
+  if (k === 'V') return best('v:' + id) >= PASS;
+  if (k === 'W') return words(st.writing[id] && st.writing[id].text) >= 30;
+  if (k === 'P') return best('p:' + id) >= SPEAK_PASS;
+  if (k === 'H') return !!(st.flags['h:' + id] && st.flags['h:' + id].v);
+  return false;
+}
+const required = d => d.items.filter(it => !it.startsWith('H:') && !(outLevel(d.level) && /^[VWP]:/.test(it)));
+const dayDone = d => required(d).every(itemDone);
+const dayPct = d => { const r = required(d); return r.length ? Math.round(100 * r.filter(itemDone).length / r.length) : 0; };
+const currentDay = () => DAYS.find(d => !dayDone(d)) || DAYS[DAYS.length - 1];
+function streak() {
+  let n = 0, d = dayNum();
+  if (!st.act[d]) d -= 1;
+  while (st.act[d]) { n++; d--; }
+  return n;
+}
+function avgScore() {
+  const ids = Object.keys(st.scores).filter(k => L[k] || TS[k]);
+  return ids.length ? Math.round(ids.reduce((s, k) => s + best(k), 0) / ids.length) : 0;
+}
+function itemInfo(it) {
+  const [k, id] = it.split(':');
+  if (k === 'L') { const l = L[id]; return { href: '#lesson-' + id, t: l.title, s: 'Grammatik · ' + l.level + ' · ' + l.ex.length + ' Übungen', ic: 'G' }; }
+  if (k === 'T') { const t = TS[id]; return { href: '#test-' + id, t: t.title, s: (t.kind === 'level' ? 'Großer Test · ' : 'Kurztest · ') + t.ex.filter(q => q.t !== 'text').length + ' Fragen', ic: 'T' }; }
+  if (k === 'V') { const v = V[id]; return { href: '#vocab-' + id, t: 'Wortschatz: ' + v.title, s: v.words.length + ' Wörter · Liste, Karten, Quiz', ic: 'W' }; }
+  if (k === 'P') { const s = SC[id]; return { href: '#speak-' + id, t: 'Sprechen: ' + s.title, s: s.place + ' · ' + s.turns.length + ' Antworten', ic: 'S' }; }
+  if (k === 'W') return { href: '#write-' + id, t: 'Schreiben', s: 'Mindestens 30 Wörter', ic: 'Sch' };
+  if (k === 'H') return { href: '#listen-' + id, t: 'Hören (optional)', s: '15 Minuten, langsam gesprochen', ic: 'H' };
+  return { href: '#home', t: it, s: '', ic: '?' };
+}
+function itemScore(it) {
+  const [k, id] = it.split(':');
+  const key = k === 'V' ? 'v:' + id : k === 'P' ? 'p:' + id : id;
+  if ((k === 'L' || k === 'T' || k === 'V' || k === 'P') && has(key)) { const b = best(key); return `<span class="sc${b < (k === 'P' ? SPEAK_PASS : PASS) ? ' low' : ''}">${b}%</span>`; }
+  if (k === 'W') { const n = words(st.writing[id] && st.writing[id].text); return n ? `<span class="sc${n < 30 ? ' low' : ''}">${n} W.</span>` : ''; }
+  return '';
+}
+function nextAfter(it) {
+  const d = DAYS.find(x => x.n === itemDay[it]); if (!d) return null;
+  const i = d.items.indexOf(it);
+  const rest = d.items.slice(i + 1).concat(d.items.slice(0, i)).filter(x => !itemDone(x) && x !== it);
+  if (rest.length) return rest[0];
+  const nd = DAYS.find(x => x.n === d.n + 1);
+  return nd ? 'DAY:' + nd.n : null;
+}
+function nextButton(it) {
+  const n = nextAfter(it);
+  if (!n) return '<a class="btn ghost" href="#home">Zur Übersicht</a>';
+  if (n.startsWith('DAY:')) return `<a class="btn" href="#day-${n.slice(4)}">Weiter zu Tag ${n.slice(4)}</a>`;
+  const inf = itemInfo(n);
+  return `<a class="btn" href="${inf.href}">Weiter: ${esc(inf.t)}</a>`;
+}
+function crumbs(it, extra) {
+  const n = itemDay[it];
+  return `<div class="crumbs"><a href="#home">Heute</a>${n ? ` · <a href="#day-${n}">Tag ${n}</a>` : ''}${extra ? ' · ' + extra : ''}</div>`;
+}
+const lvBadge = lv => `<span class="lv lv-${lv}">${lv}</span>`;
+
+/* ---------- home & path ---------- */
+function vHome() {
+  const d = currentDay(), pct = dayPct(d), due = dueCards().length;
+  let h = '';
+  if (Sync.ready && !Sync.user) h += `<p class="notice gold small">Mit einem Konto wird dein Fortschritt auf allen Geräten gespeichert. <a href="#login">Anmelden oder registrieren</a></p>`;
+  h += `<section class="page">
+    <div class="hero"><div><span class="muted">${Sync.user ? 'Hallo ' + esc(Sync.name) + ', heute' : 'Heute'} dran</span><div class="big">Tag ${d.n}</div></div>${lvBadge(d.level)}</div>
+    <h2 style="margin-top:10px">${esc(d.title)}</h2>
+    <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt heute"><i style="width:${pct}%"></i></div>
+    <span class="small muted">${pct}% von Tag ${d.n} erledigt</span>
+    <div class="stats">
+      <a class="stat gold" href="#cards" style="text-decoration:none;color:inherit"><b>${due}</b><span>Karten fällig</span></a>
+      <div class="stat brown"><b>${streak()}</b><span>Tage in Folge</span></div>
+      <div class="stat sky"><b>${avgScore() ? avgScore() + '%' : '–'}</b><span>Ø Punktzahl</span></div>
+    </div>
+    ${itemsList(d)}
+  </section>`;
+  const open = DAYS.filter(x => x.n < d.n).flatMap(x => x.items.filter(it => it.startsWith('V:') && !itemDone(it)));
+  if (open.length) h += `<section class="page"><h3>Wortschatz nachholen</h3><p class="small muted">Diese Wortlisten aus übersprungenen Tagen sind noch offen.</p><div class="row">${open.map(it => { const id = it.slice(2); return `<a class="btn ghost small" href="#vocab-${id}">${esc(V[id].title)}</a>`; }).join('')}</div></section>`;
+  return h + pathHtml();
+}
+function itemsList(d) {
+  return '<ul class="items">' + d.items.map(it => {
+    const inf = itemInfo(it), done = itemDone(it);
+    return `<li><a class="item k-${it[0]}${done ? ' done' : ''}" href="${inf.href}">
+      <span class="ic" aria-hidden="true">${done ? '✓' : inf.ic}</span>
+      <span><span class="t">${esc(inf.t)}</span><br><span class="s">${esc(inf.s)}</span></span>${itemScore(it)}</a></li>`;
+  }).join('') + '</ul>';
+}
+function pathHtml() {
+  const cur = currentDay().n;
+  let h = '';
+  for (const lv of C.levels) {
+    const ds = DAYS.filter(d => d.level === lv.id);
+    const soon = (C.roadmap || []).filter(r => r.level === lv.id);
+    if (!ds.length && !soon.length) continue;
+    const fin = lv.final && TS[lv.final];
+    h += `<section class="level" style="--lvc:var(--${lv.id})"><h2>${lvBadge(lv.id)} ${esc(lv.title)}</h2><p class="muted small">${esc(lv.blurb)}</p>`;
+    if (fin && !outLevel(lv.id) && ds.some(d => !dayDone(d)))
+      h += `<p class="small">Kannst du ${lv.id} schon? <a href="#test-${lv.final}">Mach den ${lv.id}-Test</a> — ab ${OUT}% gilt das ganze Level als erledigt.</p>`;
+    if (outLevel(lv.id)) h += `<p class="small"><span class="badge ok">${lv.id}-Test bestanden</span></p>`;
+    h += '<div class="path">';
+    for (const d of ds) {
+      const cls = dayDone(d) ? 'done' : (d.n === cur ? 'now' : '');
+      h += `<a class="stop ${cls}" href="#day-${d.n}"><span class="dot">${dayDone(d) ? '✓' : d.n}</span><span class="lbl"><b>Tag ${d.n}: ${esc(d.title)}</b><span>${dayDone(d) ? 'erledigt' : dayPct(d) + '% · ' + required(d).length + ' Aufgaben'}</span></span></a>`;
+    }
+    for (const r of soon) h += `<div class="stop soon"><span class="dot">${r.n}</span><span class="lbl"><b>Tag ${r.n}: ${esc(r.title)}</b><span>Inhalt folgt</span></span></div>`;
+    h += '</div></section>';
+  }
+  return h;
+}
+function vDay(n) {
+  const d = DAYS.find(x => x.n === +n); if (!d) return vMissing();
+  const cur = currentDay().n;
+  return `<div class="crumbs"><a href="#home">Heute</a> · <a href="#plan">Plan</a></div><section class="page">
+    <div class="spread"><h1>Tag ${d.n}</h1>${lvBadge(d.level)}</div>
+    <h2>${esc(d.title)}</h2>
+    ${d.n > cur ? `<p class="notice">Tag ${cur} ist noch nicht fertig. Du kannst trotzdem schon reinschauen.</p>` : ''}
+    <p class="muted">${esc(d.goal || '')}</p>
+    ${itemsList(d)}
+    <p class="small muted" style="margin-top:14px">Ein Tag ist fertig, wenn alle Aufgaben außer „Hören“ erledigt sind. Grammatik und Tests ab ${PASS}%, Sprechen ab ${SPEAK_PASS}%.</p>
+  </section>`;
+}
+
+/* ---------- lessons & tests ---------- */
+function bookRef(b) {
+  if (!b) return '';
+  return `<div class="ref"><span>Im Buch üben:</span>${b.ga ? `<span><b>Grammatik aktiv</b> ${esc(b.ga)}</span>` : ''}${b.dg ? `<span><b>Die Gelbe</b> ${esc(b.dg)}</span>` : ''}</div>`;
+}
+function vLesson(id) {
+  const l = L[id]; if (!l) return vMissing();
+  const note = (st.notes[id] && st.notes[id].text) || '';
+  return crumbs('L:' + id, l.level) + `<article class="page">
+    <div class="spread"><h1 style="margin:0">${esc(l.title)}</h1>${lvBadge(l.level)}</div>
+    <p class="muted">${esc(l.sub || '')}</p>
+    ${bookRef(l.book)}
+    <div class="concept">${hl(l.concept)}</div>
+    <details class="notes" ${note ? '' : 'open'}><summary>Meine Notizen</summary>
+      <p class="small muted">Schreib die Regel in deinen eigenen Worten auf. Das hilft mehr als Lesen.</p>
+      <textarea data-note="${esc(id)}" aria-label="Notizen">${esc(note)}</textarea><span class="saved" data-saved="${esc(id)}"></span></details>
+  </article>
+  <section class="page" id="ex"><h2>Übungen</h2><p class="muted small">Beantworte alle Fragen und klicke auf „Abgeben“. Ab ${PASS}% ist die Lektion erledigt.</p><div data-ex></div></section>`;
+}
+function vTest(id) {
+  const t = TS[id]; if (!t) return vMissing();
+  const isLevel = t.kind === 'level', isExam = t.kind === 'exam';
+  return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : crumbs('T:' + id, t.level)) + `<section class="page">
+    <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${lvBadge(t.level)}</div>
+    <p class="muted">${esc(t.sub || '')}</p>
+    ${isLevel ? `<p class="notice">Ab <b>${OUT}%</b> gilt das ganze Level ${t.level} als erledigt — auch Lektionen, die du noch nicht gemacht hast.</p>` : ''}
+    ${t.time ? `<p class="notice gold small">Zeit wie in der Prüfung: etwa ${t.time} Minuten. Stell dir einen Timer.</p>` : ''}
+    <div data-ex></div></section>`;
+}
+
+/* ---------- exercise engine ---------- */
+const FUNC = new Set('ich du er sie es wir ihr der die das den dem des ein eine einen einem einer kein keine mein meine dein deine sein seine ihr ihre unser euer heute morgen gestern jetzt dann danach deshalb trotzdem am im um in an auf mit nach von zu bei aus seit wann wo was wie warum wer wen wem woher wohin welche welcher welches hast hat habe ist bist bin sind kann kannst können muss musst will willst darf soll möchte möchtest gehst geht kommst kommt leider hier dort bitte morgens abends nicht kommen gehen hat könnten würden wäre hätte weil wenn dass ob also lass'.split(' '));
+function tilesOf(s) {
+  return s.replace(/[.!?]+$/, '').split(' ').map((x, i) => {
+    let t = x.replace(/_/g, ' ').replace(/,$/, '');
+    if (i === 0 && FUNC.has(t.toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
+    return t;
+  });
+}
+const norm = s => String(s || '').normalize('NFC').replace(/[„“"‚‘’'«»]/g, '').replace(/_/g, ' ').replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!?;:]+$/, '').trim();
+const ascii = s => norm(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+function cmp(given, alts) {
+  const g = norm(given);
+  if (!g) return { ok: false };
+  for (const a of alts) if (g === norm(a)) return { ok: true };
+  for (const a of alts) if (g.toLowerCase() === norm(a).toLowerCase()) return { ok: true, note: 'Achte auf Groß- und Kleinschreibung: „' + norm(a) + '“' };
+  for (const a of alts) if (ascii(g) === ascii(a)) return { ok: true, note: 'Schreib die Umlaute: „' + norm(a) + '“' };
+  return { ok: false };
+}
+function solution(q) {
+  if (q.t === 'mc') return q.o[q.a];
+  if (q.t === 'gap') return q.a.map(a => a.split('/')[0]).join(' … ');
+  if (q.t === 'order') return q.s.replace(/_/g, ' ');
+  if (q.t === 'write') return q.a[0];
+}
+function mountExercises(root, list, key, opts) {
+  opts = opts || {};
+  let qs = list, ans = [], marked = null;
+  const scored = () => qs.map((q, i) => i).filter(i => qs[i].t !== 'text');
+  function draw() {
+    ans = qs.map(q => q.t === 'order' ? { pool: shuffleTiles(q), built: [] } : (q.t === 'gap' ? [] : null));
+    marked = null;
+    root.innerHTML = `<ol class="qs">${qs.map(qHtml).join('')}</ol>
+      <div class="row" style="margin-top:16px"><button type="button" class="btn" data-submit>Abgeben</button><span class="small muted" data-left></span></div><div data-result></div>`;
+    bind(); left();
+  }
+  function shuffleTiles(q) {
+    const t = tilesOf(q.s); let s = shuffle(t), guard = 0;
+    while (t.length > 2 && s.join(' ') === t.join(' ') && guard++ < 6) s = shuffle(t);
+    return s;
+  }
+  function qHtml(q, i) {
+    if (q.t === 'text') return `<li class="q txt">${q.title ? `<h3>${esc(q.title)}</h3>` : ''}<div class="passage">${hl(q.body)}</div></li>`;
+    let body = '';
+    if (q.t === 'mc') body = `<p class="qt">${hl(q.q)}</p><div class="opts" role="group">${q.o.map((o, j) => `<button type="button" class="opt" data-i="${i}" data-o="${j}" aria-pressed="false">${hl(o)}</button>`).join('')}</div>`;
+    if (q.t === 'gap') {
+      let gi = 0;
+      body = `<p class="qt">${hl(q.q).replace(/___/g, () => { const k = gi++; return `<input class="gap" data-i="${i}" data-g="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lücke ${k + 1}" size="${Math.max(6, (q.a[k] || '').split('/')[0].length + 2)}">`; })}</p>`;
+    }
+    if (q.t === 'order') body = `<p class="qt">Bring die Wörter in die richtige Reihenfolge.${q.h ? ' ' + esc(q.h) : ''}</p><div class="built" data-built="${i}" aria-label="Dein Satz"></div><div class="tiles" data-pool="${i}"></div>`;
+    if (q.t === 'write') body = `<p class="qt">${hl(q.q)}</p><input class="wline" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort">`;
+    return `<li class="q" data-q="${i}">${q.h && q.t !== 'order' ? `<p class="hint">${esc(q.h)}</p>` : ''}${body}<span class="mk" aria-hidden="true"></span><div data-fb></div></li>`;
+  }
+  function drawTiles(i) {
+    const a = ans[i];
+    const pool = root.querySelector(`[data-pool="${i}"]`), built = root.querySelector(`[data-built="${i}"]`);
+    pool.innerHTML = a.pool.map((t, j) => `<button type="button" class="tile" data-i="${i}" data-p="${j}">${esc(t)}</button>`).join('');
+    built.innerHTML = a.built.map((t, j) => `<button type="button" class="tile" data-i="${i}" data-b="${j}" aria-label="${esc(t)} entfernen">${esc(t)}</button>`).join('');
+  }
+  function answered(q, i) {
+    if (q.t === 'text') return true;
+    if (q.t === 'mc') return ans[i] != null;
+    if (q.t === 'gap') return q.a.every((_, k) => (ans[i][k] || '').trim());
+    if (q.t === 'order') return ans[i].pool.length === 0;
+    if (q.t === 'write') return !!(ans[i] || '').trim();
+  }
+  function left() {
+    const n = qs.filter((q, i) => !answered(q, i)).length;
+    const el = root.querySelector('[data-left]'); if (el) el.textContent = n ? n + ' noch offen' : 'Alles beantwortet';
+  }
+  function bind() {
+    qs.forEach((q, i) => { if (q.t === 'order') drawTiles(i); });
+    root.onclick = e => {
+      if (marked) return;
+      const o = e.target.closest('.opt');
+      if (o) { const i = +o.dataset.i; ans[i] = +o.dataset.o; o.parentNode.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b === o)); left(); return; }
+      const t = e.target.closest('.tile');
+      if (t) { const i = +t.dataset.i, a = ans[i]; if (t.dataset.p != null) a.built.push(a.pool.splice(+t.dataset.p, 1)[0]); else a.pool.push(a.built.splice(+t.dataset.b, 1)[0]); drawTiles(i); left(); return; }
+      if (e.target.closest('[data-submit]')) submit();
+    };
+    root.oninput = e => {
+      const g = e.target.closest('.gap'); if (g) { ans[+g.dataset.i][+g.dataset.g] = g.value; left(); return; }
+      const w = e.target.closest('.wline'); if (w) { ans[+w.dataset.i] = w.value; left(); }
+    };
+  }
+  function check(q, i) {
+    if (q.t === 'text') return { ok: true, skip: true };
+    if (q.t === 'mc') return { ok: ans[i] === q.a };
+    if (q.t === 'gap') { const notes = []; const ok = q.a.every((a, k) => { const r = cmp(ans[i][k], a.split('/')); if (r.note) notes.push(r.note); return r.ok; }); return { ok, note: notes.join(' ') }; }
+    if (q.t === 'order') { const g = ans[i].built.join(' '); const ok = [q.s].concat(q.alts).some(a => norm(g).toLowerCase() === norm(a).toLowerCase()); return { ok }; }
+    if (q.t === 'write') return cmp(ans[i], q.a);
+  }
+  function submit() {
+    const open = qs.filter((q, i) => !answered(q, i)).length;
+    if (open && !root.querySelector('[data-confirm]')) {
+      root.querySelector('[data-left]').innerHTML = `${open} Fragen sind noch leer. <button type="button" class="override" data-confirm>Trotzdem abgeben</button>`;
+      root.querySelector('[data-confirm]').onclick = grade;
+      return;
+    }
+    grade();
+  }
+  function grade() {
+    marked = qs.map(check);
+    root.classList.add('lock');
+    root.querySelectorAll('input').forEach(x => x.readOnly = true);
+    const sb = root.querySelector('[data-submit]'); if (sb) { sb.disabled = true; sb.textContent = 'Abgegeben'; }
+    const lf = root.querySelector('[data-left]'); if (lf) lf.textContent = '';
+    qs.forEach((q, i) => { if (q.t !== 'text') paint(q, i); });
+    result();
+  }
+  function paint(q, i) {
+    const li = root.querySelector(`[data-q="${i}"]`), r = marked[i];
+    li.classList.remove('right', 'wrong'); li.classList.add(r.ok ? 'right' : 'wrong');
+    li.querySelector('.mk').textContent = r.ok ? '✓' : '✗';
+    let fb = r.ok ? (r.note ? esc(r.note) + ' ' : 'Richtig. ') : `<b>Richtig wäre:</b> ${esc(solution(q))}. `;
+    if (q.e) fb += '<br>' + hl(q.e);
+    if (!r.ok && q.t === 'write') fb += `<br><button type="button" class="override" data-ov="${i}">Meine Antwort meint dasselbe — als richtig zählen</button>`;
+    li.querySelector('[data-fb]').innerHTML = `<div class="fb">${fb}</div>`;
+    const ov = li.querySelector('[data-ov]');
+    if (ov) ov.onclick = () => { marked[i] = { ok: true }; paint(q, i); result(); };
+  }
+  function result() {
+    const idx = scored(), n = idx.length, right = idx.filter(i => marked[i].ok).length, pct = n ? Math.round(100 * right / n) : 0;
+    const counts = !opts.practice;
+    if (counts) {
+      const prev = st.scores[key] || {};
+      st.scores[key] = { best: Math.max(prev.best || 0, pct), last: pct, t: now() };
+      if (opts.levelOut && pct >= OUT) st.flags['out:' + opts.levelOut] = { v: true, t: now() };
+      if (opts.onPass && pct >= PASS) opts.onPass();
+      save();
+    }
+    const pass = pct >= (opts.levelOut ? OUT : PASS);
+    const wrongIdx = idx.filter(i => !marked[i].ok);
+    const msg = pass ? (opts.levelOut ? `Stark — Level ${opts.levelOut} ist erledigt.` : (pct === 100 ? 'Perfekt! Prost!' : 'Bestanden. Weiter so!')) :
+      (opts.levelOut ? `Für das ganze Level brauchst du ${OUT}%. Mach die Lektionen und versuch es später nochmal.` : `Noch nicht ${PASS}%. Lies die Regel nochmal und wiederhole die Fehler.`);
+    root.querySelector('[data-result]').innerHTML = `<div class="page score cheer ${pass ? 'pass' : ''}" style="margin-top:18px">
+      <div class="ring" style="--p:${pct}"><div><b>${right}/${n}</b><span>${pct}%</span></div></div>
+      <div><h3>${esc(msg)}</h3>${counts ? `<p class="small muted">Beste Punktzahl: ${st.scores[key].best}%</p>` : '<p class="small muted">Übungsrunde — zählt nicht für die Punktzahl.</p>'}
+      <div class="row">${wrongIdx.length ? '<button type="button" class="btn red" data-retry-wrong>Nur Fehler wiederholen</button>' : ''}<button type="button" class="btn ghost" data-retry>Alles nochmal</button>${opts.next || ''}</div></div></div>`;
+    const rw = root.querySelector('[data-retry-wrong]');
+    const ctx = idx => { const out = []; idx.forEach(i => { let j = i - 1; const pre = []; while (j >= 0 && qs[j].t === 'text') { pre.unshift(qs[j]); j--; } pre.forEach(p => { if (!out.includes(p)) out.push(p); }); out.push(qs[i]); }); return out; };
+    if (rw) rw.onclick = () => { mountExercises(root, ctx(wrongIdx), key, Object.assign({}, opts, { practice: true })); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    root.querySelector('[data-retry]').onclick = () => { mountExercises(root, list, key, opts); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  }
+  root.classList.remove('lock');
+  draw();
+}
+
+/* ---------- vocabulary sets ---------- */
+const artOf = de => { const m = /^(der|die|das) /.exec(de); return m ? m[1] : ''; };
+const artHtml = de => { const a = artOf(de); return a ? `<span class="art-${a}">${a}</span>${esc(de.slice(a.length))}` : esc(de); };
+function vocabQuiz(set) {
+  const ws = set.words, out = [];
+  shuffle(ws).forEach((w, i) => {
+    const others = shuffle(ws.filter(x => x !== w)).slice(0, 3).map(x => x[1]);
+    const o = shuffle([w[1]].concat(others));
+    out.push(mc(`Was bedeutet <b>${esc(w[0])}</b>?`, o.map(esc), o.indexOf(w[1]), w[2] ? esc(w[2]) : ''));
+    const a = artOf(w[0]);
+    if (a && i % 2 === 0) out.push(mc(`Welcher Artikel? ___ ${esc(w[0].slice(a.length + 1))} (${esc(w[1])})`, ['der', 'die', 'das'], ['der', 'die', 'das'].indexOf(a), w[3] ? 'Plural: ' + esc(w[3]) : ''));
+    else if (i % 3 === 1) {
+      const bare = w[0].replace(/\s*\+\s*(Akk|Dat)\b.*$/, '').trim();
+      out.push(wr(`Auf Deutsch${a ? ' (mit Artikel)' : ''}: <i>${esc(w[1])}</i>`, bare === w[0] ? w[0] : bare + '||' + w[0], w[2] ? esc(w[2]) : ''));
+    }
+  });
+  return out.slice(0, 14);
+}
+function vVocab(id) {
+  const set = V[id]; if (!set) return vMissing();
+  return crumbs('V:' + id, 'Wortschatz') + `<section class="page">
+    <h1>${esc(set.title)}</h1><p class="muted">${esc(set.sub || '')}</p>
+    <div class="seg" role="tablist" aria-label="Ansicht">
+      <button type="button" role="tab" data-tab="list" aria-selected="true">Liste</button>
+      <button type="button" role="tab" data-tab="cards" aria-selected="false">Karten</button>
+      <button type="button" role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+    </div>
+    <div data-pane style="margin-top:16px"></div></section>`;
+}
+function mountVocab(id) {
+  const set = V[id], pane = $app.querySelector('[data-pane]'), tabs = $app.querySelectorAll('[data-tab]');
+  const added = addSetToSrs(id);
+  function show(tab) {
+    tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+    if (tab === 'list') {
+      pane.innerHTML = `${added ? `<p class="notice gold small">Diese ${added} Wörter sind jetzt in deinen <a href="#cards">Karteikarten</a> und kommen zur Wiederholung zurück.</p>` : ''}
+        <p class="small muted">Farbe: <span class="art-der">der</span> · <span class="art-die">die</span> · <span class="art-das">das</span>. „Hören“ liest das Wort vor.</p><div class="vlist">` +
+        set.words.map(w => `<div class="vrow"><span><b>${artHtml(w[0])}</b>${w[3] ? `<br><span class="small muted">Pl. ${esc(w[3])}</span>` : ''}</span><span class="en">${esc(w[1])}</span><span class="row" style="gap:6px"><button type="button" class="say" data-say="${esc(w[0])}" aria-label="${esc(w[0])} anhören">Hören</button>${addBtn(w)}</span><span class="ex">${esc(w[2] || '')}</span></div>`).join('') + '</div>';
+    }
+    if (tab === 'cards') {
+      let i = 0, back = false; const ws = shuffle(set.words);
+      const draw = () => {
+        const w = ws[i];
+        pane.innerHTML = `<div class="flash" data-flip tabindex="0" role="button" aria-label="Karte umdrehen">${back ? `<div><div class="en">${esc(w[1])}</div><div class="exs">${esc(w[2] || '')}</div></div>` : `<div class="de">${artHtml(w[0])}</div>`}</div>
+          <div class="spread" style="margin-top:14px"><button type="button" class="btn ghost small" data-prev>Zurück</button><span class="muted">${i + 1} / ${ws.length}</span><button type="button" class="btn small" data-next>Nächste</button></div>`;
+        const f = pane.querySelector('[data-flip]');
+        f.onclick = () => { back = !back; if (!back) speak(w[0]); draw(); };
+        f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f.onclick(); } };
+        pane.querySelector('[data-prev]').onclick = () => { i = (i - 1 + ws.length) % ws.length; back = false; draw(); };
+        pane.querySelector('[data-next]').onclick = () => { i = (i + 1) % ws.length; back = false; draw(); };
+      };
+      draw();
+    }
+    if (tab === 'quiz') {
+      pane.innerHTML = `<p class="small muted">Ab ${PASS}% ist der Wortschatz für heute erledigt.</p><div data-ex></div>`;
+      mountExercises(pane.querySelector('[data-ex]'), vocabQuiz(set), 'v:' + id, { next: nextButton('V:' + id) });
+    }
+  }
+  tabs.forEach(b => b.onclick = () => show(b.dataset.tab));
+  show('list');
+}
+
+/* ---------- spaced repetition (Anki-style) ---------- */
+const wkey = de => de.toLowerCase().trim();
+function addCard(de, en, ex) {
+  const k = wkey(de);
+  if (st.srs[k] && !st.srs[k].del) return false;
+  st.srs[k] = { de, en, ex: ex || '', iv: 0, ef: 2.5, due: dayNum(), n: 0, seen: 0, t: now() };
+  return true;
+}
+function addSetToSrs(id) {
+  let n = 0; V[id].words.forEach(w => { if (addCard(w[0], w[1], w[2])) n++; });
+  if (n) save(); return n;
+}
+function dueCards() {
+  const today = dayNum(), all = Object.entries(st.srs || {}).filter(([k, c]) => c && !c.del);
+  const due = all.filter(([k, c]) => c.seen && c.due <= today);
+  const introducedToday = all.filter(([k, c]) => c.first === today).length;
+  const fresh = all.filter(([k, c]) => !c.seen).slice(0, Math.max(0, NEW_PER_DAY - introducedToday));
+  return due.concat(fresh);
+}
+function grade(k, g) {
+  const c = Object.assign({}, st.srs[k]), today = dayNum();
+  if (!c.seen) c.first = today;
+  c.seen = (c.seen || 0) + 1;
+  if (g === 1) { c.iv = 0; c.ef = Math.max(1.3, c.ef - 0.2); c.due = today; c.n = 0; }
+  else {
+    if (g === 2) { c.iv = Math.max(1, Math.round((c.iv || 1) * 1.2)); c.ef = Math.max(1.3, c.ef - 0.15); }
+    if (g === 3) { c.iv = c.n === 0 ? 1 : c.n === 1 ? 3 : Math.round(c.iv * c.ef); }
+    if (g === 4) { c.iv = c.n === 0 ? 4 : Math.round(Math.max(c.iv, 1) * c.ef * 1.3); c.ef = Math.min(2.8, c.ef + 0.15); }
+    c.n = (c.n || 0) + 1; c.due = today + c.iv;
+  }
+  c.t = now(); st.srs[k] = c; save();
+  return c;
+}
+const ivLabel = d => d <= 0 ? 'heute' : d === 1 ? '1 Tag' : d < 30 ? d + ' Tage' : Math.round(d / 30) + ' Mon.';
+function updateDue() { const el = document.querySelector('[data-due]'); if (!el) return; const n = dueCards().length; el.textContent = n; el.hidden = !n; }
+function vCards(tab) {
+  const all = Object.values(st.srs || {}).filter(c => c && !c.del), learned = all.filter(c => c.iv >= 21).length;
+  return `<section class="page"><h1>Karteikarten</h1>
+    <p class="muted">Wie Anki: jedes Wort kommt genau dann zurück, wenn du es fast vergessen hättest. ${all.length} Karten · ${learned} sicher gelernt.</p>
+    <div class="seg" role="tablist"><button type="button" role="tab" data-ctab="review" aria-selected="${tab !== 'words'}">Wiederholen</button><button type="button" role="tab" data-ctab="words" aria-selected="${tab === 'words'}">Mein Wörterbuch</button></div>
+    <div data-cpane style="margin-top:16px"></div></section>`;
+}
+function mountCards(tab) {
+  const pane = $app.querySelector('[data-cpane]');
+  $app.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { location.hash = b.dataset.ctab === 'words' ? '#cards-words' : '#cards'; });
+  if (tab === 'words') { pane.innerHTML = wordsHtml(); return; }
+  let queue = dueCards().map(([k]) => k), back = false, done = 0;
+  const draw = () => {
+    if (!queue.length) {
+      const total = Object.values(st.srs).filter(c => c && !c.del).length;
+      pane.innerHTML = total ? `<div class="notice gold cheer"><b>Fertig für heute!</b> ${done ? done + ' Karten wiederholt. ' : ''}Morgen kommen neue.</div>` :
+        `<p class="notice">Noch keine Karten. Öffne den <a href="#home">Wortschatz des Tages</a> oder trag Wörter in <a href="#cards-words">dein Wörterbuch</a> ein — sie landen automatisch hier.</p>`;
+      updateDue(); return;
+    }
+    const k = queue[0], c = st.srs[k];
+    const pre = d => ivLabel(d);
+    const nx = g => { const x = Object.assign({}, c); if (g === 1) return 'heute'; if (g === 2) return pre(Math.max(1, Math.round((x.iv || 1) * 1.2))); if (g === 3) return pre(x.n === 0 ? 1 : x.n === 1 ? 3 : Math.round(x.iv * x.ef)); return pre(x.n === 0 ? 4 : Math.round(Math.max(x.iv, 1) * x.ef * 1.3)); };
+    pane.innerHTML = `<div class="spread small muted"><span>Noch ${queue.length}</span><span>${c.seen ? 'Wiederholung' : 'Neue Karte'}</span></div>
+      <div class="flash" data-flip tabindex="0" role="button" aria-label="Karte aufdecken" style="margin-top:8px">${back ? `<div><div class="de" style="font-size:22px">${artHtml(c.de)}</div><div class="en" style="margin-top:6px">${esc(c.en)}</div>${c.ex ? `<div class="exs">${esc(c.ex)}</div>` : ''}</div>` : `<div class="de">${artHtml(c.de)}</div>`}</div>
+      ${back ? `<div class="grades">
+        <button type="button" class="g1" data-g="1">Nochmal<small>${nx(1)}</small></button>
+        <button type="button" class="g2" data-g="2">Schwer<small>${nx(2)}</small></button>
+        <button type="button" class="g3" data-g="3">Gut<small>${nx(3)}</small></button>
+        <button type="button" class="g4" data-g="4">Leicht<small>${nx(4)}</small></button></div>` :
+        `<div class="row" style="margin-top:14px;justify-content:center"><button type="button" class="btn" data-show>Aufdecken</button><button type="button" class="say" data-say="${esc(c.de)}">Hören</button></div>`}`;
+    const f = pane.querySelector('[data-flip]');
+    f.onclick = () => { if (!back) { back = true; speak(c.de); draw(); } };
+    f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f.onclick(); } };
+    const s = pane.querySelector('[data-show]'); if (s) s.onclick = f.onclick;
+    pane.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+      const g = +b.dataset.g; grade(k, g); queue.shift(); done++;
+      if (g === 1) queue.push(k);
+      back = false; draw();
+    });
+  };
+  draw();
+}
+const inBook = de => { const w = st.words[wkey(de)]; return !!(w && !w.del); };
+const addBtn = w => `<button type="button" class="add" data-add="${esc(w[0])}" data-en="${esc(w[1])}" data-ex="${esc(w[2] || '')}" aria-pressed="${inBook(w[0])}">${inBook(w[0]) ? 'Im Wörterbuch' : '+ Wörterbuch'}</button>`;
+function toggleWord(de, en, ex) {
+  const k = wkey(de);
+  if (inBook(de)) { st.words[k] = { del: true, t: now() }; if (st.srs[k] && st.srs[k].mine) st.srs[k] = { del: true, t: now() }; }
+  else { st.words[k] = { de, en, ex: ex || '', t: now() }; if (addCard(de, en, ex)) st.srs[k].mine = true; }
+  save();
+}
+function wordsHtml() {
+  const list = Object.values(st.words).filter(w => w && !w.del).sort((a, b) => (b.t || 0) - (a.t || 0));
+  return `<p class="muted small">Deine eigenen Wörter: tippe in Lektionen auf ein gelb markiertes Wort oder trag sie hier ein. Nomen mit Artikel, Verben mit Präposition (z. B. <i>sich freuen auf + Akk</i>). Jedes Wort wird automatisch eine Karteikarte.</p>
+    <form data-addform>
+      <div class="field"><label for="nw-de">Deutsch</label><input id="nw-de" required autocomplete="off" placeholder="die Leistung"></div>
+      <div class="field"><label for="nw-en">Bedeutung</label><input id="nw-en" required autocomplete="off" placeholder="power, output"></div>
+      <div class="field"><label for="nw-ex">Beispielsatz (eigener Satz!)</label><input id="nw-ex" autocomplete="off" placeholder="Die Anlage hat eine Leistung von 5 kW."></div>
+      <button class="btn" type="submit">Eintragen</button></form>
+    <div class="spread" style="margin-top:18px"><h2 style="margin:0">${list.length} Wörter</h2>${list.length ? '<button type="button" class="btn ghost small" data-copywords>Liste kopieren</button>' : ''}</div>
+    <div class="vlist" style="margin-top:10px">${list.map(w => `<div class="vrow"><span><b>${artHtml(w.de)}</b></span><span class="en">${esc(w.en)}</span><button type="button" class="add" data-del="${esc(w.de)}">Entfernen</button>${w.ex ? `<span class="ex">${esc(w.ex)}</span>` : ''}</div>`).join('') || '<p class="muted">Noch leer.</p>'}</div>`;
+}
+
+/* ---------- speech ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let deVoice = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); deVoice = vs.find(v => /^de(-|_)DE/i.test(v.lang) && /google|natural|premium|enhanced/i.test(v.name)) || vs.find(v => /^de/i.test(v.lang)) || null; } catch (e) { } }
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
+function speak(text, rate) {
+  try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/\+ (Akk|Dat)/g, '')); u.lang = 'de-DE'; u.rate = rate || 0.95; if (deVoice) u.voice = deVoice; speechSynthesis.speak(u); } catch (e) { }
+}
+const fold = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function judge(turn, said) {
+  const s = ' ' + fold(said) + ' ';
+  return turn.need.map(([label, alts]) => ({ label, ok: alts.split('|').some(a => s.includes(fold(a))) }));
+}
+
+/* ---------- speaking scenes ---------- */
+function vSpeakList() {
+  const ids = Object.keys(SC);
+  return `<section class="page"><h1>Sprechen</h1>
+    <p class="muted">Rollenspiele für den Alltag. Dein Gegenüber spricht (Ton an!), du antwortest laut. Die App prüft, ob du das Wichtige gesagt hast, und zeigt dir eine Musterantwort.</p>
+    ${SR ? '' : '<p class="notice red small">Dein Browser kann keine Sprache erkennen (z. B. Firefox). Nutze Chrome oder Edge — oder tippe deine Antworten.</p>'}
+    <ul class="items">${ids.map(id => { const s = SC[id], it = 'P:' + id, done = itemDone(it); return `<li><a class="item k-P${done ? ' done' : ''}" href="#speak-${id}"><span class="ic">${done ? '✓' : 'S'}</span><span><span class="t">${esc(s.title)}</span><br><span class="s">${esc(s.level + ' · ' + s.place)}${itemDay[it] ? ' · Tag ' + itemDay[it] : ''}</span></span>${itemScore(it)}</a></li>`; }).join('')}</ul></section>`;
+}
+function vSpeak(id) {
+  const s = SC[id]; if (!s) return vMissing();
+  return crumbs('P:' + id, 'Sprechen') + `<section class="page">
+    <div class="spread"><h1 style="margin:0">${esc(s.title)}</h1>${lvBadge(s.level)}</div>
+    <div class="scene"><b>${esc(s.place)}</b> — ${esc(s.setting)}<br><span class="small">Du bist: <b>${esc(s.you)}</b> · Dein Gegenüber: <b>${esc(s.them)}</b></span></div>
+    ${s.useful ? `<details><summary class="small" style="cursor:pointer;min-height:36px">Nützliche Sätze</summary><ul class="small">${s.useful.map(u => `<li>${hl(u)}</li>`).join('')}</ul></details>` : ''}
+    <div class="chat" data-chat></div>
+    <div data-turn></div>
+  </section>`;
+}
+function mountSpeak(id) {
+  const s = SC[id], chat = $app.querySelector('[data-chat]'), box = $app.querySelector('[data-turn]');
+  let i = 0; const results = [];
+  let rec = null, listening = false, heard = '';
+  function bubble(who, text, label) { chat.insertAdjacentHTML('beforeend', `<div class="bub ${who}"><span class="who-l">${esc(label)}</span>${esc(text)}${who === 'them' ? ` <button type="button" class="say" data-say="${esc(text)}" aria-label="Nochmal anhören">Hören</button>` : ''}</div>`); }
+  function turn() {
+    if (i >= s.turns.length) return finish();
+    const t = s.turns[i];
+    bubble('them', t.say, s.them);
+    speak(t.say);
+    heard = '';
+    box.innerHTML = `<div class="task"><p style="margin:0 0 8px"><b>Deine Aufgabe (${i + 1}/${s.turns.length}):</b> ${esc(t.task)}</p>
+      ${SR ? `<div class="row"><button type="button" class="mic" data-mic aria-label="Aufnahme starten">Sprich</button><div style="flex:1"><div class="heard" data-heard aria-live="polite">Tippe auf „Sprich“ und antworte laut.</div></div></div>` : ''}
+      <div class="field" style="margin-top:10px"><label for="typed" class="small muted">${SR ? 'Oder tippen:' : 'Deine Antwort:'}</label><input id="typed" class="wline" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button type="button" class="btn" data-check>Prüfen</button><button type="button" class="btn ghost small" data-slow>Langsamer anhören</button></div></div>`;
+    box.querySelector('[data-slow]').onclick = () => speak(t.say, 0.75);
+    box.querySelector('[data-check]').onclick = () => check(t);
+    const typed = box.querySelector('#typed');
+    typed.onkeydown = e => { if (e.key === 'Enter') check(t); };
+    const mic = box.querySelector('[data-mic]');
+    if (mic) mic.onclick = () => listening ? stop() : start(mic);
+  }
+  function start(mic) {
+    try {
+      speechSynthesis.cancel();
+      rec = new SR(); rec.lang = 'de-DE'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      const out = box.querySelector('[data-heard]');
+      rec.onresult = e => { let txt = ''; for (let r = 0; r < e.results.length; r++) txt += e.results[r][0].transcript; heard = txt; out.textContent = '„' + txt + '“'; box.querySelector('#typed').value = txt; };
+      rec.onerror = e => { out.textContent = e.error === 'not-allowed' ? 'Kein Mikrofon-Zugriff. Erlaube das Mikrofon in der Adressleiste — oder tippe.' : 'Nicht verstanden. Nochmal versuchen oder tippen.'; };
+      rec.onend = () => { listening = false; mic.classList.remove('on'); mic.textContent = 'Sprich'; };
+      rec.start(); listening = true; mic.classList.add('on'); mic.textContent = 'Stopp'; out.textContent = 'Ich höre zu …';
+    } catch (e) { const out = box.querySelector('[data-heard]'); if (out) out.textContent = 'Spracherkennung nicht verfügbar — bitte tippen.'; }
+  }
+  function stop() { try { rec && rec.stop(); } catch (e) { } }
+  function check(t) {
+    stop();
+    const said = (box.querySelector('#typed').value || heard || '').trim();
+    if (!said) { toast('Sag oder tipp zuerst etwas.'); return; }
+    bubble('me', said, s.you);
+    const r = judge(t, said); results.push(r);
+    const ok = r.filter(x => x.ok).length;
+    box.innerHTML = `<div class="task"><div class="chk">${r.map(x => `<span class="${x.ok ? 'y' : 'n'}">${x.ok ? '✓' : '✗'} ${esc(x.label)}</span>`).join('')}</div>
+      <p style="margin:6px 0"><b>${ok === r.length ? 'Sehr gut!' : ok ? 'Fast.' : 'So könntest du es sagen:'}</b> ${esc(t.model)} <button type="button" class="say" data-say="${esc(t.model)}">Hören</button></p>
+      ${t.tip ? `<p class="small muted" style="margin:0 0 8px">${hl(t.tip)}</p>` : ''}
+      <div class="row"><button type="button" class="btn" data-next>${i + 1 < s.turns.length ? 'Weiter' : 'Ergebnis'}</button><button type="button" class="btn ghost small" data-again>Nochmal versuchen</button></div></div>`;
+    box.querySelector('[data-next]').onclick = () => { i++; turn(); };
+    box.querySelector('[data-again]').onclick = () => { results.pop(); chat.lastElementChild.remove(); chat.lastElementChild.remove(); turn(); };
+  }
+  function finish() {
+    const all = results.flat(), right = all.filter(x => x.ok).length, pct = all.length ? Math.round(100 * right / all.length) : 0;
+    const key = 'p:' + id, prev = st.scores[key] || {};
+    st.scores[key] = { best: Math.max(prev.best || 0, pct), last: pct, t: now() }; save();
+    const pass = pct >= SPEAK_PASS;
+    box.innerHTML = `<div class="page score cheer ${pass ? 'pass' : ''}"><div class="ring" style="--p:${pct}"><div><b>${pct}%</b><span>${right}/${all.length}</span></div></div>
+      <div><h3>${pass ? 'Gut gemacht — das Gespräch hat geklappt!' : 'Nochmal üben: hör dir die Musterantworten an und sprich sie nach.'}</h3><p class="small muted">Beste Punktzahl: ${st.scores[key].best}% · erledigt ab ${SPEAK_PASS}%</p>
+      <div class="row"><button type="button" class="btn ghost" data-restart>Nochmal spielen</button>${itemDay['P:' + id] ? nextButton('P:' + id) : '<a class="btn" href="#speak">Andere Szene</a>'}</div></div></div>`;
+    box.querySelector('[data-restart]').onclick = () => { chat.innerHTML = ''; i = 0; results.length = 0; turn(); };
+  }
+  turn();
+}
+
+/* ---------- writing, listening, exam ---------- */
+function writeTask(key, prompt, check, min, extraTop) {
+  const txt = (st.writing[key] && st.writing[key].text) || '';
+  return `${extraTop || ''}<p>${hl(prompt)}</p>
+    ${check ? `<p class="small muted">Das soll drin sein:</p><ul>${check.map(c => `<li>${hl(c)}</li>`).join('')}</ul>` : ''}
+    <textarea data-write="${esc(key)}" data-min="${min}" aria-label="Dein Text" style="min-height:220px">${esc(txt)}</textarea>
+    <div class="spread"><span class="small muted" data-wc>${words(txt)} Wörter (mind. ${min})</span><span class="saved" data-saved="w${esc(key)}"></span></div>
+    <p class="small muted">Lass den Text korrigieren: kopieren und an deine Lehrerin, einen Tandempartner oder einen KI-Assistenten schicken. Jeden Fehler trägst du in dein Wörterbuch ein.</p>`;
+}
+function vWrite(n) {
+  const d = DAYS.find(x => x.n === +n); if (!d) return vMissing();
+  const w = d.write || {};
+  return crumbs('W:' + n, 'Schreiben') + `<section class="page"><h1>Schreiben</h1>${writeTask(String(n), w.p || 'Schreib über deinen Tag.', w.check, 30)}
+    <div class="row"><button type="button" class="btn ghost" data-copy>Text kopieren</button>${nextButton('W:' + n)}</div></section>`;
+}
+function vListen(n) {
+  const d = DAYS.find(x => x.n === +n); if (!d) return vMissing();
+  const l = d.listen || C.listen, done = itemDone('H:' + n);
+  return crumbs('H:' + n, 'Hören') + `<section class="page">
+    <h1>Hören</h1><p>${esc(l.text)}</p>
+    <ol>${l.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="row">${l.links.map(x => `<a class="btn ghost small" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>
+    <label class="check" style="margin-top:14px"><input type="checkbox" data-heard="${n}" ${done ? 'checked' : ''}> Heute 15 Minuten gehört</label>
+    <div class="row">${nextButton('H:' + n)}</div></section>`;
+}
+function vExam() {
+  let h = `<section class="page"><h1>Prüfungstraining</h1><p class="muted">Aufgaben im Format von telc und Goethe — selbst geschrieben, nicht aus echten Prüfungen. Für echte Modelltests nutze die kostenlosen Übungstests der Prüfungsanbieter (Links unten).</p></section>`;
+  for (const e of EX) {
+    h += `<section class="page"><div class="spread"><h2 style="margin:0">${esc(e.title)}</h2>${lvBadge(e.level)}</div><p class="muted small">${esc(e.sub)}</p><ul class="items">` +
+      e.parts.map(id => { const t = TS[id]; return `<li><a class="item k-T${best(id) >= PASS ? ' done' : ''}" href="#test-${id}"><span class="ic">${best(id) >= PASS ? '✓' : 'T'}</span><span><span class="t">${esc(t.title)}</span><br><span class="s">${t.ex.filter(q => q.t !== 'text').length} Aufgaben · ca. ${t.time} Min.</span></span>${has(id) ? `<span class="sc${best(id) < PASS ? ' low' : ''}">${best(id)}%</span>` : ''}</a></li>`; }).join('') +
+      (e.write ? `<li><a class="item k-W${words(st.writing[e.write.id] && st.writing[e.write.id].text) >= e.write.min ? ' done' : ''}" href="#xwrite-${e.write.id}"><span class="ic">Sch</span><span><span class="t">${esc(e.write.title)}</span><br><span class="s">ca. ${e.write.min} Wörter · ${e.write.time} Min.</span></span></a></li>` : '') +
+      (e.speak ? `<li><a class="item k-P" href="#speak-${e.speak}"><span class="ic">S</span><span><span class="t">Sprechen: ${esc(SC[e.speak].title)}</span><br><span class="s">Rollenspiel wie in der Prüfung</span></span>${itemScore('P:' + e.speak)}</a></li>` : '') + '</ul></section>';
+  }
+  h += `<section class="page"><h2>Echte Modelltests</h2><p class="small muted">Kostenlos bei den Prüfungsanbietern selbst — die beste Probe vor dem Termin.</p><div class="row">${(C.examLinks || []).map(x => `<a class="btn ghost small" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div></section>`;
+  return h;
+}
+function vXWrite(id) {
+  const e = EX.find(x => x.write && x.write.id === id); if (!e) return vMissing();
+  const w = e.write;
+  return `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(e.level)}</div><section class="page"><div class="spread"><h1 style="margin:0">${esc(w.title)}</h1>${lvBadge(e.level)}</div>
+    <p class="notice gold small">Zeit: ${w.time} Minuten · Länge: ca. ${w.min} Wörter</p>${writeTask(w.id, w.p, w.points, w.min, w.situation ? `<div class="scene">${hl(w.situation)}</div>` : '')}
+    <div class="row"><button type="button" class="btn ghost" data-copy>Text kopieren</button><a class="btn" href="#exam">Zurück zum Training</a></div></section>`;
+}
+
+/* ---------- plan ---------- */
+function vPlan() {
+  let h = `<section class="page"><h1>Der Plan</h1><p>${esc(C.planIntro)}</p></section>`;
+  for (const lv of C.levels) {
+    h += `<section class="page"><h2>${lvBadge(lv.id)} ${esc(lv.title)}</h2><p class="muted">${esc(lv.blurb)}</p>`;
+    for (const u of lv.units || []) {
+      h += `<h3 style="margin-top:16px">${esc(u.title)}</h3><ul class="items">` + u.lessons.map(id => {
+        const l = L[id]; if (!l) return '';
+        const it = 'L:' + id, done = itemDone(it);
+        return `<li><a class="item k-L${done ? ' done' : ''}" href="#lesson-${id}"><span class="ic">${done ? '✓' : 'G'}</span><span><span class="t">${esc(l.title)}</span><br><span class="s">${esc(l.book && l.book.ga ? 'Grammatik aktiv ' + l.book.ga : '')}</span></span>${itemScore(it)}</a></li>`;
+      }).join('') + (u.test && TS[u.test] ? (() => { const it = 'T:' + u.test, done = itemDone(it); return `<li><a class="item k-T${done ? ' done' : ''}" href="#test-${u.test}"><span class="ic">${done ? '✓' : 'T'}</span><span><span class="t">${esc(TS[u.test].title)}</span></span>${itemScore(it)}</a></li>`; })() : '') + '</ul>';
+    }
+    if (lv.final && TS[lv.final]) h += `<p style="margin-top:14px"><a class="btn red" href="#test-${lv.final}">${esc(TS[lv.final].title)}</a></p>`;
+    h += '</section>';
+  }
+  return h;
+}
+
+/* ---------- account, login, admin ---------- */
+function vLogin(mode) {
+  if (!Sync.ready) return `<section class="page"><h1>Konto</h1><p>Anmelden ist auf dieser Seite nicht eingerichtet. Dein Fortschritt wird in diesem Browser gespeichert.</p><p><a href="#account">Fortschritt übertragen</a></p></section>`;
+  if (Sync.user) return vAccount();
+  const signup = mode === 'signup';
+  return `<section class="page" style="max-width:520px;margin-inline:auto">
+    <div style="text-align:center"><img src="img/logo.svg" alt="" width="84" height="84"><h1>${signup ? 'Konto erstellen' : 'Willkommen zurück'}</h1>
+    <p class="muted small">${signup ? 'Dein Fortschritt wird gespeichert — auf jedem Gerät.' : 'Melde dich an, um weiterzulernen.'}</p></div>
+    <div class="seg"><button type="button" data-mode="login" aria-selected="${!signup}">Anmelden</button><button type="button" data-mode="signup" aria-selected="${signup}">Registrieren</button></div>
+    <form data-auth="${signup ? 'signup' : 'login'}" style="margin-top:16px">
+      ${signup ? '<div class="field"><label for="au-name">Dein Name</label><input id="au-name" autocomplete="nickname" required maxlength="40"></div>' : ''}
+      <div class="field"><label for="au-mail">E-Mail</label><input id="au-mail" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="au-pw">Passwort${signup ? ' (mind. 8 Zeichen)' : ''}</label><input id="au-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="${signup ? 8 : 1}"></div>
+      <p class="err" data-err role="alert"></p>
+      <button class="btn" type="submit" style="width:100%">${signup ? 'Konto erstellen' : 'Anmelden'}</button>
+    </form>
+    ${signup ? '' : '<p class="small" style="text-align:center"><button type="button" class="override" data-forgot>Passwort vergessen?</button></p>'}
+    <p class="small muted" style="text-align:center">Ohne Konto geht es auch — dann bleibt alles nur in diesem Browser. <a href="#home">Weiter ohne Konto</a></p>
+  </section>`;
+}
+function vReset() {
+  return `<section class="page" style="max-width:520px;margin-inline:auto"><h1>Neues Passwort</h1>
+    <form data-newpw><div class="field"><label for="np">Neues Passwort (mind. 8 Zeichen)</label><input id="np" type="password" minlength="8" required autocomplete="new-password"></div>
+    <p class="err" data-err role="alert"></p><button class="btn" type="submit">Speichern</button></form></section>`;
+}
+function vAccount() {
+  let h = '';
+  if (Sync.user) h += `<section class="page"><h1>Dein Konto</h1>
+    <div class="field"><label for="dn">Name</label><input id="dn" value="${esc(Sync.name)}" maxlength="40"></div>
+    <p class="small muted">${esc(Sync.user.email)} · Fortschritt wird automatisch gespeichert.</p>
+    <div class="row"><button type="button" class="btn small" data-savename>Name speichern</button><button type="button" class="btn ghost small" data-logout>Abmelden</button>${Sync.isAdmin ? '<a class="btn gold small" href="#class">Klasse ansehen</a>' : ''}</div></section>`;
+  else if (Sync.ready) h += `<section class="page"><h1>Konto</h1><p>Melde dich an, damit dein Fortschritt auf allen Geräten gespeichert wird.</p><div class="row"><a class="btn" href="#login">Anmelden</a><a class="btn ghost" href="#signup">Konto erstellen</a></div></section>`;
+  h += `<section class="page"><h2>So funktioniert's</h2>${C.about}</section>
+  <section class="page"><h2>Fortschritt übertragen</h2>
+    <p class="small">${Sync.user ? 'Mit Konto passiert das automatisch. ' : ''}Ohne Konto: Code kopieren und auf dem anderen Gerät einfügen.</p>
+    <div class="row"><button type="button" class="btn ghost small" data-export>Fortschritt-Code kopieren</button></div>
+    <div class="field" style="margin-top:12px"><label for="imp">Code einfügen</label><textarea id="imp" style="min-height:80px"></textarea></div>
+    <div class="row"><button type="button" class="btn small" data-import>Übernehmen</button><button type="button" class="btn ghost small" data-reset>Alles zurücksetzen</button></div>
+  </section>
+  <section class="page"><h2>Quellen und Dank</h2>${C.credits}</section>`;
+  return h;
+}
+function statsFor(state) {
+  const old = st; st = Object.assign(blank(), state || {});
+  try {
+    const days = DAYS.filter(dayDone).length;
+    const lessons = Object.keys(L).filter(id => itemDone('L:' + id)).length;
+    const cards = Object.values(st.srs || {}).filter(c => c && !c.del && c.seen).length;
+    const speak = Object.keys(SC).filter(id => itemDone('P:' + id)).length;
+    return { days, lessons, avg: avgScore(), cards, speak, streak: streak(), today: currentDay().n };
+  } finally { st = old; }
+}
+function vClass() {
+  if (!Sync.isAdmin) return `<section class="page"><h1>Klasse</h1><p>Nur für Admins.</p></section>`;
+  return `<section class="page"><div class="spread"><h1 style="margin:0">Klasse</h1><button type="button" class="btn ghost small" data-reload-class>Aktualisieren</button></div>
+    <p class="muted small">Alle, die sich registriert haben. Sortiert nach letzter Aktivität.</p><div class="scroll" data-class><p class="muted">Lädt …</p></div></section>`;
+}
+async function mountClass() {
+  const box = $app.querySelector('[data-class]'); if (!box || !Sync.sb) return;
+  const { data, error } = await Sync.sb.from('progress').select('user_id,email,display_name,state,updated_at').order('updated_at', { ascending: false });
+  if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  box.innerHTML = `<table class="adm"><thead><tr><th>Name</th><th>Heute bei</th><th>Tage fertig</th><th>Lektionen</th><th>Ø Punkte</th><th>Karten</th><th>Sprechen</th><th>Serie</th><th>Zuletzt</th></tr></thead><tbody>` +
+    (data || []).map(r => { const s = statsFor(r.state); return `<tr><td><b>${esc(r.display_name || '—')}</b><br><span class="small muted">${esc(r.email || '')}</span></td><td class="n">Tag ${s.today}</td><td class="n">${s.days}</td><td class="n">${s.lessons}</td><td class="n">${s.avg ? s.avg + '%' : '–'}</td><td class="n">${s.cards}</td><td class="n">${s.speak}</td><td class="n">${s.streak}</td><td>${esc(new Date(r.updated_at).toLocaleDateString('de-DE'))}</td></tr>`; }).join('') + '</tbody></table>';
+}
+function vMissing() { return `<section class="page"><h1>Seite nicht gefunden</h1><p><a href="#home">Zurück zu heute</a></p></section>`; }
+
+/* ---------- router ---------- */
+function route() {
+  const h = (location.hash || '#home').slice(1);
+  let m, nav = 'home';
+  closePop();
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+  if (h === 'home' || h === '') $app.innerHTML = vHome();
+  else if ((m = /^day-(\d+)$/.exec(h))) $app.innerHTML = vDay(m[1]);
+  else if ((m = /^lesson-([\w-]+)$/.exec(h))) { $app.innerHTML = vLesson(m[1]); if (L[m[1]]) mountExercises($app.querySelector('[data-ex]'), L[m[1]].ex, m[1], { next: nextButton('L:' + m[1]) }); }
+  else if ((m = /^test-([\w-]+)$/.exec(h))) {
+    $app.innerHTML = vTest(m[1]); const t = TS[m[1]];
+    if (t) { nav = t.kind === 'exam' ? 'exam' : 'home'; mountExercises($app.querySelector('[data-ex]'), t.ex, m[1], { levelOut: t.kind === 'level' ? t.level : null, next: t.kind === 'exam' ? '<a class="btn ghost" href="#exam">Zum Prüfungstraining</a>' : (itemDay['T:' + m[1]] ? nextButton('T:' + m[1]) : '<a class="btn ghost" href="#home">Zur Übersicht</a>') }); }
+  }
+  else if ((m = /^vocab-([\w-]+)$/.exec(h))) { $app.innerHTML = vVocab(m[1]); if (V[m[1]]) mountVocab(m[1]); }
+  else if (h === 'cards' || h === 'cards-words') { const tab = h === 'cards-words' ? 'words' : 'review'; $app.innerHTML = vCards(tab); mountCards(tab); nav = 'cards'; }
+  else if (h === 'speak') { $app.innerHTML = vSpeakList(); nav = 'speak'; }
+  else if ((m = /^speak-([\w-]+)$/.exec(h))) { $app.innerHTML = vSpeak(m[1]); nav = 'speak'; if (SC[m[1]]) mountSpeak(m[1]); }
+  else if ((m = /^write-(\d+)$/.exec(h))) $app.innerHTML = vWrite(m[1]);
+  else if ((m = /^listen-(\d+)$/.exec(h))) $app.innerHTML = vListen(m[1]);
+  else if (h === 'exam') { $app.innerHTML = vExam(); nav = 'exam'; }
+  else if ((m = /^xwrite-([\w-]+)$/.exec(h))) { $app.innerHTML = vXWrite(m[1]); nav = 'exam'; }
+  else if (h === 'plan') { $app.innerHTML = vPlan(); nav = 'plan'; }
+  else if (h === 'login' || h === 'signup') { $app.innerHTML = vLogin(h); nav = 'account'; }
+  else if (h === 'reset') { $app.innerHTML = vReset(); nav = 'account'; }
+  else if (h === 'account' || h === 'about') { $app.innerHTML = vAccount(); nav = 'account'; }
+  else if (h === 'class') { $app.innerHTML = vClass(); nav = 'account'; mountClass(); }
+  else $app.innerHTML = vMissing();
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const who = document.querySelector('[data-who]');
+  if (who) { who.textContent = Sync.user ? Sync.name : (Sync.ready ? 'Anmelden' : 'Info'); who.href = Sync.user ? '#account' : (Sync.ready ? '#login' : '#account'); if (nav === 'account') who.setAttribute('aria-current', 'page'); else who.removeAttribute('aria-current'); }
+  updateDue();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- global events ---------- */
+const pop = document.getElementById('pop');
+function closePop() { pop.hidden = true; }
+function openPop(de, en) {
+  pop.innerHTML = `<button type="button" class="x" aria-label="Schließen" data-close>×</button><div class="de">${artHtml(de)}</div><div class="muted">${esc(en)}</div>
+    <div class="row" style="margin-top:10px"><button type="button" class="say" data-say="${esc(de)}">Hören</button>${addBtn([de, en, ''])}</div>`;
+  pop.hidden = false; speak(de);
+}
+document.addEventListener('click', async e => {
+  const m = e.target.closest('mark.w'); if (m) { openPop(m.dataset.de, m.dataset.en); return; }
+  if (e.target.closest('[data-close]')) { closePop(); return; }
+  const sy = e.target.closest('[data-say]'); if (sy) { e.preventDefault(); e.stopPropagation(); speak(sy.dataset.say); return; }
+  const a = e.target.closest('[data-add]');
+  if (a) { toggleWord(a.dataset.add, a.dataset.en, a.dataset.ex); const on = inBook(a.dataset.add); document.querySelectorAll(`[data-add="${CSS.escape(a.dataset.add)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Im Wörterbuch' : '+ Wörterbuch'; }); toast(on ? 'Im Wörterbuch — und als Karteikarte gespeichert' : 'Aus dem Wörterbuch entfernt'); return; }
+  const d = e.target.closest('[data-del]'); if (d) { toggleWord(d.dataset.del); route(); return; }
+  if (e.target.closest('[data-copy]')) { const t = $app.querySelector('[data-write]'); copy(t ? t.value : ''); return; }
+  if (e.target.closest('[data-copywords]')) { copy(Object.values(st.words).filter(w => w && !w.del).map(w => `${w.de} — ${w.en}${w.ex ? ' — ' + w.ex : ''}`).join('\n')); return; }
+  if (e.target.closest('[data-export]')) { copy(btoa(unescape(encodeURIComponent(JSON.stringify(st))))); return; }
+  if (e.target.closest('[data-import]')) {
+    const v = document.getElementById('imp').value.trim();
+    try { merge(JSON.parse(decodeURIComponent(escape(atob(v))))); save(); toast('Fortschritt übernommen'); route(); } catch (err) { toast('Der Code ist ungültig'); }
+    return;
+  }
+  const r = e.target.closest('[data-reset]');
+  if (r) {
+    if (!r.dataset.sure) { r.dataset.sure = 1; r.textContent = 'Wirklich alles löschen? Nochmal klicken'; r.classList.add('red'); return; }
+    st = blank(); save(); toast('Zurückgesetzt'); location.hash = '#home'; route(); return;
+  }
+  const md = e.target.closest('[data-mode]'); if (md) { location.hash = '#' + md.dataset.mode; return; }
+  if (e.target.closest('[data-logout]')) { persist(); await Sync.sb.auth.signOut(); location.hash = '#home'; return; }
+  if (e.target.closest('[data-savename]')) { const v = document.getElementById('dn').value.trim(); if (v) { Sync.name = v; await sbPush(); toast('Gespeichert'); route(); } return; }
+  if (e.target.closest('[data-reload-class]')) { mountClass(); return; }
+  if (e.target.closest('[data-forgot]')) {
+    const mail = (document.getElementById('au-mail') || {}).value; const err = $app.querySelector('[data-err]');
+    if (!mail) { err.textContent = 'Gib zuerst deine E-Mail ein.'; return; }
+    const { error } = await Sync.sb.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
+    err.textContent = error ? error.message : 'Wir haben dir einen Link geschickt. Schau in dein Postfach.';
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePop();
+  const m = e.target.closest && e.target.closest('mark.w');
+  if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPop(m.dataset.de, m.dataset.en); }
+});
+let saveT = null;
+document.addEventListener('input', e => {
+  const n = e.target.closest('[data-note]');
+  if (n) { st.notes[n.dataset.note] = { text: n.value, t: now() }; clearTimeout(saveT); saveT = setTimeout(() => { save(); const s = $app.querySelector(`[data-saved="${CSS.escape(n.dataset.note)}"]`); if (s) s.textContent = 'Gespeichert'; }, 600); }
+  const w = e.target.closest('[data-write]');
+  if (w) { const min = +w.dataset.min || 30, n2 = words(w.value); st.writing[w.dataset.write] = { text: w.value, t: now() }; const c = $app.querySelector('[data-wc]'); if (c) c.textContent = n2 + ' Wörter' + (n2 >= min ? ' — erledigt' : ' (mind. ' + min + ')'); clearTimeout(saveT); saveT = setTimeout(save, 600); }
+});
+document.addEventListener('change', e => {
+  const h = e.target.closest('[data-heard]'); if (h && h.type === 'checkbox') { st.flags['h:' + h.dataset.heard] = { v: h.checked, t: now() }; save(); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-addform]');
+  if (f) {
+    e.preventDefault();
+    const de = f.querySelector('#nw-de').value.trim(), en = f.querySelector('#nw-en').value.trim(), ex = f.querySelector('#nw-ex').value.trim();
+    if (!de || !en) return;
+    st.words[wkey(de)] = { de, en, ex, t: now() }; if (addCard(de, en, ex)) st.srs[wkey(de)].mine = true; save(); toast('Eingetragen'); route(); return;
+  }
+  const au = e.target.closest('[data-auth]');
+  if (au) {
+    e.preventDefault();
+    const err = au.querySelector('[data-err]'), btn = au.querySelector('button[type=submit]');
+    const mail = au.querySelector('#au-mail').value.trim(), pw = au.querySelector('#au-pw').value;
+    btn.disabled = true; err.textContent = '';
+    try {
+      if (au.dataset.auth === 'signup') {
+        const name = au.querySelector('#au-name').value.trim();
+        const { data, error } = await Sync.sb.auth.signUp({ email: mail, password: pw, options: { data: { name } } });
+        if (error) throw error;
+        Sync.name = name;
+        if (data.session) { await onLogin(data.user, true); location.hash = '#home'; }
+        else err.textContent = 'Fast geschafft: bestätige deine E-Mail über den Link in deinem Postfach, dann melde dich an.';
+      } else {
+        const { data, error } = await Sync.sb.auth.signInWithPassword({ email: mail, password: pw });
+        if (error) throw error;
+        await onLogin(data.user, true); location.hash = '#home';
+      }
+    } catch (x) { err.textContent = /invalid login/i.test(x.message) ? 'E-Mail oder Passwort stimmt nicht.' : /already registered/i.test(x.message) ? 'Diese E-Mail hat schon ein Konto. Melde dich an.' : x.message; }
+    btn.disabled = false; return;
+  }
+  const np = e.target.closest('[data-newpw]');
+  if (np) {
+    e.preventDefault(); const err = np.querySelector('[data-err]');
+    const { error } = await Sync.sb.auth.updateUser({ password: np.querySelector('#np').value });
+    err.textContent = error ? error.message : 'Gespeichert.'; if (!error) { Sync.recovery = false; setTimeout(() => { location.hash = '#home'; }, 800); }
+  }
+});
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Kopiert'); }
+  catch (err) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('Kopiert'); } catch (e2) { toast('Kopieren nicht möglich'); } t.remove(); }
+}
+/* umlaut keyboard */
+const kbd = document.getElementById('kbd'); let lastField = null;
+document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=password]):not([type=email]),textarea')) { lastField = e.target; kbd.hidden = false; } });
+document.addEventListener('focusout', () => { setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches('input:not([type=checkbox]):not([type=password]):not([type=email]),textarea')) kbd.hidden = true; }, 150); });
+kbd.addEventListener('mousedown', e => e.preventDefault());
+kbd.addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (!b || !lastField || lastField.readOnly) return;
+  const f = lastField, s = f.selectionStart ?? f.value.length, en = f.selectionEnd ?? f.value.length;
+  f.value = f.value.slice(0, s) + b.dataset.ch + f.value.slice(en); f.selectionStart = f.selectionEnd = s + 1; f.focus();
+  f.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+window.addEventListener('hashchange', route);
+route();
+sbInit();
+cloudInit(0);
+}

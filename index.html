@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brezn Deutsch</title>
+<meta name="claude:search" content="Brezn Deutsch is a free daily German course from A1 to B2 with a pretzel-and-beer brand in Bavarian blue. Each day has short grammar lessons with scored exercises, vocabulary with spaced-repetition flashcards, a spoken role-play scene, writing and listening, plus unit tests and exam-style training. Like a self-paced Duolingo for German, with optional email login to save progress.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="Brezn Deutsch, Startseite"><img src="img/logo.svg" alt=""><span>Brezn<small>Deutsch</small></span></a>
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#home" data-nav="home">Heute</a>
+      <a href="#cards" data-nav="cards">Karten <span class="pill" data-due hidden></span></a>
+      <a href="#speak" data-nav="speak">Sprechen</a>
+      <a href="#exam" data-nav="exam">Prüfung</a>
+      <a href="#plan" data-nav="plan">Plan</a>
+    </nav>
+    <a class="who" href="#account" data-who>Konto</a>
+  </div>
+  <div class="raute" aria-hidden="true"></div>
+</header>
+<main id="app" class="sheet" tabindex="-1">
+  <p class="loading">Die Brezn kommt gleich …</p>
+</main>
+<footer class="foot"><a href="#account">Konto &amp; Info</a> · <a href="#cards-words">Mein Wörterbuch</a> · Alle Übungen sind selbst geschrieben. Bücher werden nur als Seitenverweis genannt.</footer>
+<div id="pop" class="pop" role="dialog" aria-modal="false" hidden></div>
+<div id="kbd" class="kbd" hidden aria-label="Umlaute einfügen">
+  <button type="button" data-ch="ä">ä</button><button type="button" data-ch="ö">ö</button><button type="button" data-ch="ü">ü</button><button type="button" data-ch="ß">ß</button><button type="button" data-ch="Ä">Ä</button><button type="button" data-ch="Ö">Ö</button><button type="button" data-ch="Ü">Ü</button>
+</div>
+<script src="config.js"></script>
+<script src="data/helpers.js"></script>
+<script src="data/a1.js"></script>
+<script src="data/a2.js"></script>
+<script src="data/b1.js"></script>
+<script src="data/exam.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/speak.js"></script>
+<script src="data/course.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
