@@ -21,7 +21,7 @@ function loadScript(src) { return new Promise((res, rej) => { const s = document
 /* ---------- state ---------- */
 const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {} });
 const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act'];
-const Sync = { sb: null, user: null, name: '', isAdmin: false, timer: null, busy: false, again: false, ready: false, recovery: false };
+const Sync = { sb: null, user: null, name: '', isAdmin: false, err: '', timer: null, busy: false, again: false, ready: false, recovery: false };
 const Cloud = { ref: null, timer: null, busy: false, again: false };
 const localKey = () => Sync.user ? 'brezn-u-' + Sync.user.id : 'brezn-guest';
 function readLocal(key) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
@@ -86,14 +86,27 @@ async function onLogin(user, fresh) {
   if ((fresh || firstTime) && hasData(guest)) { merge(guest); try { localStorage.removeItem('brezn-guest'); } catch (e) { } if (fresh) toast('Dein bisheriger Fortschritt ist jetzt in deinem Konto.'); }
   persist();
   await sbPush();
-  try { const a = await Sync.sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(); Sync.isAdmin = !!(a && a.data); } catch (e) { }
+  await checkAdmin();
   route();
+}
+async function checkAdmin() {
+  if (!Sync.sb || !Sync.user) return false;
+  const was = Sync.isAdmin;
+  try {
+    const a = await Sync.sb.from('admins').select('user_id').eq('user_id', Sync.user.id).maybeSingle();
+    Sync.isAdmin = !!(a && a.data);
+    if (a && a.error) Sync.err = 'Admin-Prüfung: ' + a.error.message;
+  } catch (e) { }
+  return was !== Sync.isAdmin;
 }
 async function sbPush() {
   if (!Sync.user || !Sync.sb) return;
   if (Sync.busy) { Sync.again = true; return; }
   Sync.busy = true;
-  try { await Sync.sb.from('progress').upsert({ user_id: Sync.user.id, email: Sync.user.email, display_name: Sync.name, state: st, updated_at: new Date().toISOString() }); } catch (e) { }
+  try {
+    const { error } = await Sync.sb.from('progress').upsert({ user_id: Sync.user.id, email: Sync.user.email, display_name: Sync.name, state: st, updated_at: new Date().toISOString() });
+    Sync.err = error ? 'Speichern auf dem Server: ' + error.message : '';
+  } catch (e) { Sync.err = 'Speichern auf dem Server: ' + e.message; }
   Sync.busy = false;
   if (Sync.again) { Sync.again = false; sbPush(); }
 }
@@ -845,7 +858,8 @@ function vAccount() {
   let h = '';
   if (Sync.user) h += `<section class="page"><h1>Dein Konto</h1>
     <div class="field"><label for="dn">Name</label><input id="dn" value="${esc(Sync.name)}" maxlength="40"></div>
-    <p class="small muted">${esc(Sync.user.email)} · Fortschritt wird automatisch gespeichert.</p>
+    <p class="small muted">${esc(Sync.user.email)} · ${Sync.err ? '' : 'Fortschritt wird automatisch gespeichert.'}${Sync.isAdmin ? ' · <b>Admin</b>' : ''}</p>
+    ${Sync.err ? `<p class="notice red small"><b>Problem mit dem Server:</b> ${esc(Sync.err)}<br>Dein Fortschritt ist in diesem Browser trotzdem sicher. Führe <code>supabase/setup.sql</code> aus dem GitHub-Repo im Supabase SQL Editor aus.</p>` : ''}
     <div class="row"><button type="button" class="btn small" data-savename>Name speichern</button><button type="button" class="btn ghost small" data-logout>Abmelden</button>${Sync.isAdmin ? '<a class="btn gold small" href="#class">Klasse ansehen</a>' : ''}</div></section>`;
   else if (Sync.ready) h += `<section class="page"><h1>Konto</h1><p>Melde dich an, damit dein Fortschritt auf allen Geräten gespeichert wird.</p><div class="row"><a class="btn" href="#login">Anmelden</a><a class="btn ghost" href="#signup">Konto erstellen</a></div></section>`;
   h += `<section class="page"><h2>So funktioniert's</h2>${C.about}</section>
@@ -909,7 +923,7 @@ function route() {
   else if (h === 'plan') { $app.innerHTML = vPlan(); nav = 'plan'; }
   else if (h === 'login' || h === 'signup') { $app.innerHTML = vLogin(h); nav = 'account'; }
   else if (h === 'reset') { $app.innerHTML = vReset(); nav = 'account'; }
-  else if (h === 'account' || h === 'about') { $app.innerHTML = vAccount(); nav = 'account'; }
+  else if (h === 'account' || h === 'about') { $app.innerHTML = vAccount(); nav = 'account'; if (Sync.user) checkAdmin().then(ch => { if ((ch || Sync.err) && /^#(account|about)$/.test(location.hash)) $app.innerHTML = vAccount(); }); }
   else if (h === 'class') { $app.innerHTML = vClass(); nav = 'account'; mountClass(); }
   else $app.innerHTML = vMissing();
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

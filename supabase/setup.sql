@@ -1,4 +1,6 @@
--- Brezn Deutsch: tables for synced progress. Run once in the Supabase SQL Editor.
+-- Brezn Deutsch: tables and access rules for synced progress.
+-- Safe to run as often as you like: it only adds what is missing and resets the rules.
+
 create table if not exists public.progress (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text,
@@ -9,11 +11,30 @@ create table if not exists public.progress (
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
+
 alter table public.progress enable row level security;
 alter table public.admins enable row level security;
 
-create policy "read own progress" on public.progress for select using (auth.uid() = user_id);
-create policy "insert own progress" on public.progress for insert with check (auth.uid() = user_id);
-create policy "update own progress" on public.progress for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "admins read all progress" on public.progress for select using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
-create policy "admins see themselves" on public.admins for select using (auth.uid() = user_id);
+grant select, insert, update on public.progress to authenticated;
+grant select on public.admins to authenticated;
+
+drop policy if exists "read own progress" on public.progress;
+drop policy if exists "insert own progress" on public.progress;
+drop policy if exists "update own progress" on public.progress;
+drop policy if exists "admins read all progress" on public.progress;
+drop policy if exists "admins see themselves" on public.admins;
+
+create policy "read own progress" on public.progress for select to authenticated using (auth.uid() = user_id);
+create policy "insert own progress" on public.progress for insert to authenticated with check (auth.uid() = user_id);
+create policy "update own progress" on public.progress for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "admins see themselves" on public.admins for select to authenticated using (auth.uid() = user_id);
+create policy "admins read all progress" on public.progress for select to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+-- Check: one row per registered person, and who is admin.
+select u.email,
+       (p.user_id is not null) as has_progress_row,
+       (a.user_id is not null) as is_admin
+from auth.users u
+left join public.progress p on p.user_id = u.id
+left join public.admins a on a.user_id = u.id;
