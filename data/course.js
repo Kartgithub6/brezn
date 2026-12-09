@@ -1,14 +1,14 @@
 window.COURSE = {
   planIntro: 'Brezn Deutsch: grammar follows the chapter order of “Grammatik aktiv A1–B1” (Cornelsen); B2 topics follow “Die Gelbe” (Hueber). Every day mixes grammar, vocabulary for work and engineering, writing and listening. A1 and A2 move fast because they are review — if you already know a level, take its big test and skip it.',
   levels: [
-    { id: 'A1', title: 'Grundlagen', blurb: 'Days 1–4 · verbs, questions, articles, cases, first past tense', final: 'a1-final',
+    { id: 'A1', name: 'Semmel', icon: '🍞', title: 'Grundlagen', blurb: 'Days 1–4 · verbs, questions, articles, cases, first past tense', final: 'a1-final',
       units: [
         { title: 'Verben 1', lessons: ['a1-01', 'a1-02', 'a1-03', 'a1-04', 'a1-05', 'a1-06'], test: 'a1-u1' },
         { title: 'Sätze, Fragen, Nomen', lessons: ['a1-07', 'a1-08', 'a1-09', 'a1-10', 'a1-11'], test: 'a1-u2' },
         { title: 'Akkusativ, Dativ, Pronomen', lessons: ['a1-12', 'a1-13', 'a1-14', 'a1-15', 'a1-16'], test: 'a1-u3' },
         { title: 'Vergangenheit und Präpositionen', lessons: ['a1-17', 'a1-18', 'a1-19', 'a1-20', 'a1-21', 'a1-22'], test: 'a1-u4' }
       ] },
-    { id: 'A2', title: 'Alltag und Beruf', blurb: 'Days 5–10 · Perfekt with sein, prepositions, adjective endings, subordinate clauses', final: 'a2-final',
+    { id: 'A2', name: 'Brezn', icon: '🥨', title: 'Alltag und Beruf', blurb: 'Days 5–10 · Perfekt with sein, prepositions, adjective endings, subordinate clauses', final: 'a2-final',
       units: [
         { title: 'Satz und Objekte', lessons: ['a2-01', 'a2-02', 'a2-03', 'a2-04'], test: 'a2-u5' },
         { title: 'Verben 2', lessons: ['a2-05', 'a2-06', 'a2-07', 'a2-08', 'a2-09'], test: 'a2-u6' },
@@ -16,11 +16,11 @@ window.COURSE = {
         { title: 'Adjektive 1', lessons: ['a2-15', 'a2-16', 'a2-17'], test: 'a2-u8' },
         { title: 'Sätze verbinden und Wörter bauen', lessons: ['a2-18', 'a2-19', 'a2-20', 'a2-21', 'a2-22'], test: 'a2-u9' }
       ] },
-    { id: 'B1', title: 'Selbstständig sprechen', blurb: 'From day 11 · the grammar that separates A2 from real fluency',
+    { id: 'B1', name: 'Obatzda', icon: '🧀', title: 'Selbstständig sprechen', blurb: 'From day 11 · the grammar that separates A2 from real fluency', final: 'b1-final',
       units: [
         { title: 'Verben 3 — Teil 1', lessons: ['b1-01', 'b1-02', 'b1-03', 'b1-04', 'b1-05'], test: 'b1-u1' }
       ] },
-    { id: 'B2', title: 'Beruf und Prüfung', blurb: 'Grammar from Die Gelbe for B2 and the exam' }
+    { id: 'B2', name: 'Maß', icon: '🍺', title: 'Beruf und Prüfung', blurb: 'Grammar from Die Gelbe for B2 and the exam', final: 'b2-final' }
   ],
   days: [
     { n: 1, level: 'A1', title: 'Verben im Präsens', goal: 'All present-tense verbs: regular, irregular, modal, separable, imperative.',
@@ -96,11 +96,12 @@ window.COURSE = {
       { t: 'VHS-Lernportal', u: 'https://www.vhs-lernportal.de' }
     ]
   },
-  about: `<p><b>Every day</b> has short grammar lessons, a word list, a spoken role-play, a writing task and optional listening. A day is done when all required tasks are done: grammar and tests from <b>70%</b>, speaking from <b>60%</b>.</p>
+  about: `<p><b>Every day</b> has short grammar lessons, a word list, a spoken role-play, a writing task and optional listening. A day is done when all required tasks are done, each with at least <b>60%</b> — the same pass mark as telc and Goethe. Below 60%, repeat your mistakes and try again.</p>
+  <p><b>The four levels</b> are a Bavarian Brotzeit: 🍞 <b>Semmel</b> (A1), 🥨 <b>Brezn</b> (A2), 🧀 <b>Obatzda</b> (B1) and 🍺 <b>Maß</b> (B2). The next level opens when you pass the big test of the one before with 60%.</p>
   <ul><li><b>Lessons:</b> read the rule, write it in your own words under “Meine Notizen”, do the exercises and press <i>Abgeben</i>. You get your score, every correction with an explanation, and you can repeat just the mistakes.</li>
   <li><b>Karten:</b> every word list goes into your flashcards. Like Anki, each card returns just before you would forget it — rate it <i>Nochmal, Schwer, Gut</i> or <i>Leicht</i>. Ten minutes a day is enough.</li>
   <li><b>Sprechen:</b> your partner speaks, you answer out loud (Chrome or Edge, allow the microphone) or type. The app checks the key phrases and plays a model answer.</li>
-  <li><b>Tests:</b> a short test after each unit, a big test after each level — 80% in a big test and the whole level counts as done. Under <i>Prüfung</i> you practise in telc/Goethe format.</li>
+  <li><b>Tests:</b> a short test after each unit, a big test after each level. 60% opens the next level; 80% and the whole level counts as done, so you can skip what you already know. Under <i>Prüfung</i> you practise in telc/Goethe format.</li>
   <li><b>Books:</b> each lesson names the matching chapter in <i>Grammatik aktiv</i> and <i>Die Gelbe</i>. Do one or two exercises there too.</li>
   <li><b>Yellow words:</b> tap to hear and see the meaning, and add them to your Wörterbuch.</li></ul>
   <p class="small muted">Typing umlauts: a small ä ö ü ß keyboard appears whenever a text field is active.</p>`,

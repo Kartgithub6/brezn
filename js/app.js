@@ -3,7 +3,7 @@
 const C = window.COURSE, L = window.LESSONS, TS = window.TESTS, V = window.VOCAB, SC = window.SCENES || {}, EX = window.EXAMS || [];
 const CFG = window.BREZN_CONFIG || {};
 const $app = document.getElementById('app');
-const PASS = 70, OUT = 80, SPEAK_PASS = 60, NEW_PER_DAY = 20;
+const PASS = 60, OUT = 80, SPEAK_PASS = 60, NEW_PER_DAY = 20;
 const inClaude = !!(window.claude && typeof window.claude.use === 'function');
 
 /* ---------- helpers ---------- */
@@ -49,6 +49,7 @@ const hasData = s => s && MERGE_KEYS.some(k => s[k] && Object.keys(s[k]).length)
 function persist() { try { localStorage.setItem(localKey(), JSON.stringify(st)); } catch (e) { } }
 function save() {
   st.act[dayNum()] = (st.act[dayNum()] || 0) + 1;
+  try { checkMilestones(); } catch (e) { }
   persist();
   if (Sync.user) { clearTimeout(Sync.timer); Sync.timer = setTimeout(sbPush, 1500); }
   if (Cloud.ref) { clearTimeout(Cloud.timer); Cloud.timer = setTimeout(cloudPush, 1500); }
@@ -188,7 +189,71 @@ function crumbs(it, extra) {
   const n = itemDay[it];
   return `<div class="crumbs"><a href="#home">Heute</a>${n ? ` · <a href="#day-${n}">Tag ${n}</a>` : ''}${extra ? ' · ' + extra : ''}</div>`;
 }
-const lvBadge = lv => `<span class="lv lv-${lv}">${lv}</span>`;
+const LV = Object.fromEntries(C.levels.map(l => [l.id, l]));
+const lvName = lv => LV[lv] ? `${LV[lv].icon} ${LV[lv].name}` : lv;
+const lvBadge = lv => `<span class="lv lv-${lv}" title="Niveau ${lv}">${LV[lv] ? `<span aria-hidden="true">${LV[lv].icon}</span> ${LV[lv].name} <small>${lv}</small>` : lv}</span>`;
+/* a level opens once the big test of the level before is passed (or that level was tested out) */
+function gateFor(d) {
+  const i = C.levels.findIndex(l => l.id === d.level); if (i < 1) return null;
+  const prev = C.levels[i - 1];
+  if (!prev.final || !TS[prev.final] || d.items.includes('T:' + prev.final)) return null;
+  if (best(prev.final) >= PASS || outLevel(prev.id)) return null;
+  const at = DAYS.find(x => x.items.includes('T:' + prev.final));
+  if (at && d.n < at.n) return null;
+  return prev;
+}
+function vLocked(d, prev) {
+  return `<div class="crumbs"><a href="#home">Heute</a> · <a href="#plan">Plan</a></div><section class="page locked">
+    <div class="spread"><h1>🔒 Tag ${d.n}</h1>${lvBadge(d.level)}</div><h2>${esc(d.title || '')}</h2>
+    <p>Dieser Tag öffnet sich, wenn du den <b>großen Test ${lvName(prev.id)} (${prev.id})</b> mit mindestens ${PASS}% bestanden hast.</p>
+    <p class="row"><a class="btn red" href="#test-${prev.final}">Zum Test ${esc(prev.id)}</a><a class="btn ghost" href="#home">Zurück</a></p></section>`;
+}
+/* ---------- milestones ---------- */
+function longestRun() {
+  const ds = Object.keys(st.act).map(Number).sort((x, y) => x - y); let run = 0, top = 0, last = null;
+  for (const d of ds) { run = last !== null && d === last + 1 ? run + 1 : 1; top = Math.max(top, run); last = d; }
+  return top;
+}
+function milestones() {
+  const scoreKeys = Object.keys(st.scores);
+  const lessonsPassed = scoreKeys.filter(k => L[k] && best(k) >= PASS).length;
+  const talks = scoreKeys.filter(k => k.startsWith('p:') && best(k) >= SPEAK_PASS).length;
+  const cards = Object.values(st.srs).filter(c => c.seen && !c.del).length;
+  const texts = Object.values(st.writing || {}).filter(w => words(w && w.text) >= 30).length;
+  const daysDone = DAYS.filter(dayDone).length, run = longestRun();
+  const m = [
+    { id: 'first', i: '🎯', t: 'Erste Lektion', s: 'Eine Lektion mit 60% bestanden', ok: lessonsPassed >= 1 },
+    { id: 'day1', i: '🌅', t: 'Tag 1 geschafft', s: 'Alle Aufgaben eines Tages', ok: daysDone >= 1 },
+    { id: 'perfect', i: '💯', t: 'Fehlerfrei', s: '100% in einer Lektion oder einem Test', ok: scoreKeys.some(k => (L[k] || TS[k]) && best(k) === 100) },
+    { id: 'talk1', i: '🗣️', t: 'Erstes Gespräch', s: 'Eine Sprechübung bestanden', ok: talks >= 1 },
+    { id: 'text1', i: '✍️', t: 'Erster Text', s: 'Einen Text mit 30 Wörtern geschrieben', ok: texts >= 1 },
+    { id: 'run3', i: '🔥', t: '3 Tage in Folge', s: 'Drei Tage hintereinander gelernt', ok: run >= 3 },
+    { id: 'run7', i: '🔥', t: 'Eine Woche dran', s: 'Sieben Tage hintereinander', ok: run >= 7 },
+    { id: 'cards50', i: '🃏', t: '50 Karten', s: '50 Wörter mit Karten gelernt', ok: cards >= 50 },
+    { id: 'cards200', i: '📚', t: '200 Karten', s: '200 Wörter mit Karten gelernt', ok: cards >= 200 },
+    { id: 'talk10', i: '🎙️', t: '10 Gespräche', s: 'Zehn Sprechübungen bestanden', ok: talks >= 10 }
+  ];
+  for (const lv of C.levels) m.push({ id: 'lv-' + lv.id, i: lv.icon, t: `${lv.name} geschafft`, s: `Großer Test ${lv.id} mit 60% bestanden`, ok: !!(lv.final && (best(lv.final) >= PASS || outLevel(lv.id))), big: true });
+  for (const e of (window.EXAMS || [])) m.push({ id: 'ex-' + e.level, i: '🏅', t: `Prüfungsfit ${e.level}`, s: `Alle Lese- und Sprachbausteinteile ${e.level} ab 60%`, ok: e.parts.every(id => best(id) >= PASS), big: true });
+  return m;
+}
+function milestonesHtml(compact) {
+  const m = milestones(), got = m.filter(x => x.ok).length;
+  if (compact) return `<a class="mile-strip" href="#plan"><span>${m.filter(x => x.ok).slice(-5).map(x => x.i).join(' ') || '🏅'}</span><b>${got} von ${m.length} Meilensteinen</b><span aria-hidden="true">›</span></a>`;
+  return `<section class="page"><h2>Meilensteine <span class="muted small">${got}/${m.length}</span></h2><div class="miles">${m.map(x => `<div class="mile${x.ok ? ' ok' : ''}${x.big ? ' big' : ''}"><span class="mi" aria-hidden="true">${x.i}</span><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`).join('')}</div></section>`;
+}
+function checkMilestones() {
+  const fresh = milestones().filter(x => x.ok && !(st.flags['m:' + x.id] && st.flags['m:' + x.id].v));
+  if (!fresh.length) return false;
+  fresh.forEach(x => { st.flags['m:' + x.id] = { v: true, t: now() }; });
+  toast(fresh.length === 1 ? `${fresh[0].i} Meilenstein: ${fresh[0].t}!` : `🏅 ${fresh.length} neue Meilensteine!`);
+  return true;
+}
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 4200);
+}
 
 /* ---------- home & path ---------- */
 function vHome() {
@@ -205,6 +270,7 @@ function vHome() {
       <div class="stat brown"><b>${streak()}</b><span>Tage in Folge</span></div>
       <div class="stat sky"><b>${avgScore() ? avgScore() + '%' : '–'}</b><span>Ø Punktzahl</span></div>
     </div>
+    ${milestonesHtml(true)}
     ${itemsList(d)}
   </section>`;
   const open = DAYS.filter(x => x.n < d.n).flatMap(x => x.items.filter(it => it.startsWith('V:') && !itemDone(it)));
@@ -228,21 +294,25 @@ function pathHtml() {
     if (!ds.length && !soon.length) continue;
     const fin = lv.final && TS[lv.final];
     h += `<section class="level" style="--lvc:var(--${lv.id})"><h2>${lvBadge(lv.id)} ${esc(lv.title)}</h2><p class="muted small">${esc(lv.blurb)}</p>`;
-    if (fin && !outLevel(lv.id) && ds.some(d => !dayDone(d)))
-      h += `<p class="small">Kannst du ${lv.id} schon? <a href="#test-${lv.final}">Mach den ${lv.id}-Test</a> — ab ${OUT}% gilt das ganze Level als erledigt.</p>`;
-    if (outLevel(lv.id)) h += `<p class="small"><span class="badge ok">${lv.id}-Test bestanden</span></p>`;
+    const finDay = fin && DAYS.find(x => x.items.includes('T:' + lv.final));
+    if (fin && !outLevel(lv.id) && ds.some(d => !dayDone(d)) && !(finDay && gateFor(finDay)))
+      h += `<p class="small">Kannst du ${lv.id} schon? <a href="#test-${lv.final}">Mach den großen Test</a> — ab ${OUT}% überspringst du das ganze Level.</p>`;
+    if (outLevel(lv.id)) h += `<p class="small"><span class="badge ok">${esc(lv.name)}: Level übersprungen (${best(lv.final)}%)</span></p>`;
     h += '<div class="path">';
     for (const d of ds) {
-      const cls = dayDone(d) ? 'done' : (d.n === cur ? 'now' : '');
-      h += `<a class="stop ${cls}" href="#day-${d.n}"><span class="dot">${dayDone(d) ? '✓' : d.n}</span><span class="lbl"><b>Tag ${d.n}: ${esc(d.title)}</b><span>${dayDone(d) ? 'erledigt' : dayPct(d) + '% · ' + required(d).length + ' Aufgaben'}</span></span></a>`;
+      const g = gateFor(d), cls = dayDone(d) ? 'done' : g ? 'locked' : (d.n === cur ? 'now' : '');
+      h += `<a class="stop ${cls}" href="#day-${d.n}"><span class="dot">${dayDone(d) ? '✓' : g ? '🔒' : d.n}</span><span class="lbl"><b>Tag ${d.n}: ${esc(d.title)}</b><span>${dayDone(d) ? 'erledigt' : g ? `öffnet nach dem ${g.id}-Test` : dayPct(d) + '% · ' + required(d).length + ' Aufgaben'}</span></span></a>`;
     }
     for (const r of soon) h += `<div class="stop soon"><span class="dot">${r.n}</span><span class="lbl"><b>Tag ${r.n}: ${esc(r.title)}</b><span>Inhalt folgt</span></span></div>`;
+    const won = fin && (best(lv.final) >= PASS || outLevel(lv.id));
+    h += `${fin ? `<a class="stop goal${won ? ' done' : ''}" href="#test-${lv.final}">` : '<div class="stop goal soon">'}<span class="dot">${lv.icon}</span><span class="lbl"><b>${won ? `${esc(lv.name)} geschafft!` : `Ziel: ${esc(lv.name)} (${lv.id})`}</b><span>${won ? `Großer Test ${lv.id}: ${best(lv.final)}%` : `Großer Test ${lv.id} ab ${PASS}% öffnet das nächste Level`}</span></span>${fin ? '</a>' : '</div>'}`;
     h += '</div></section>';
   }
   return h;
 }
 function vDay(n) {
   const d = DAYS.find(x => x.n === +n); if (!d) return vMissing();
+  const g = gateFor(d); if (g) return vLocked(d, g);
   const cur = currentDay().n;
   return `<div class="crumbs"><a href="#home">Heute</a> · <a href="#plan">Plan</a></div><section class="page">
     <div class="spread"><h1>Tag ${d.n}</h1>${lvBadge(d.level)}</div>
@@ -250,7 +320,7 @@ function vDay(n) {
     ${d.n > cur ? `<p class="notice">Tag ${cur} ist noch nicht fertig. Du kannst trotzdem schon reinschauen.</p>` : ''}
     <p class="muted">${esc(d.goal || '')}</p>
     ${itemsList(d)}
-    <p class="small muted" style="margin-top:14px">Ein Tag ist fertig, wenn alle Aufgaben außer „Hören“ erledigt sind. Grammatik und Tests ab ${PASS}%, Sprechen ab ${SPEAK_PASS}%.</p>
+    <p class="small muted" style="margin-top:14px">Ein Tag ist fertig, wenn alle Aufgaben außer „Hören“ erledigt sind. Jede Aufgabe zählt ab ${PASS}% — sonst einfach nochmal versuchen.</p>
   </section>`;
 }
 
@@ -415,14 +485,14 @@ function mountExercises(root, list, key, opts) {
       if (opts.onPass && pct >= PASS) opts.onPass();
       save();
     }
-    const pass = pct >= (opts.levelOut ? OUT : PASS);
+    const pass = pct >= PASS;
     const wrongIdx = idx.filter(i => !marked[i].ok);
-    const msg = pass ? (opts.levelOut ? `Stark — Level ${opts.levelOut} ist erledigt.` : (pct === 100 ? 'Perfekt! Prost!' : 'Bestanden. Weiter so!')) :
-      (opts.levelOut ? `Für das ganze Level brauchst du ${OUT}%. Mach die Lektionen und versuch es später nochmal.` : `Noch nicht ${PASS}%. Lies die Regel nochmal und wiederhole die Fehler.`);
+    const msg = pass && (!opts.levelOut || pct >= OUT) ? (opts.levelOut ? `Stark — Level ${opts.levelOut} ist erledigt.` : (pct === 100 ? 'Perfekt! Prost!' : 'Bestanden. Weiter so!')) :
+      (opts.levelOut ? (pct >= PASS ? `Bestanden — das nächste Level ist offen! Zum Überspringen von ${opts.levelOut} bräuchtest du ${OUT}%.` : `Noch nicht ${PASS}%. Wiederhole die Fehler und versuch es nochmal — erst dann öffnet sich das nächste Level.`) : `Noch nicht geschafft — du brauchst ${PASS}%. Wiederhole zuerst deine Fehler, dann mach alles nochmal.`);
     root.querySelector('[data-result]').innerHTML = `<div class="page score cheer ${pass ? 'pass' : ''}" style="margin-top:18px">
       <div class="ring" style="--p:${pct}"><div><b>${right}/${n}</b><span>${pct}%</span></div></div>
       <div><h3>${esc(msg)}</h3>${counts ? `<p class="small muted">Beste Punktzahl: ${st.scores[key].best}%</p>` : '<p class="small muted">Übungsrunde — zählt nicht für die Punktzahl.</p>'}
-      <div class="row">${wrongIdx.length ? '<button type="button" class="btn red" data-retry-wrong>Nur Fehler wiederholen</button>' : ''}<button type="button" class="btn ghost" data-retry>Alles nochmal</button>${opts.next || ''}</div></div></div>`;
+      <div class="row">${wrongIdx.length ? '<button type="button" class="btn red" data-retry-wrong>Nur Fehler wiederholen</button>' : ''}<button type="button" class="btn ${pass ? 'ghost' : ''}" data-retry>${pass ? 'Alles nochmal' : 'Nochmal versuchen'}</button>${opts.next || ''}</div></div></div>`;
     const rw = root.querySelector('[data-retry-wrong]');
     const ctx = idx => { const out = []; idx.forEach(i => { let j = i - 1; const pre = []; while (j >= 0 && qs[j].t === 'text') { pre.unshift(qs[j]); j--; } pre.forEach(p => { if (!out.includes(p)) out.push(p); }); out.push(qs[i]); }); return out; };
     if (rw) rw.onclick = () => { mountExercises(root, ctx(wrongIdx), key, Object.assign({}, opts, { practice: true })); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -730,7 +800,7 @@ function vXWrite(id) {
 
 /* ---------- plan ---------- */
 function vPlan() {
-  let h = `<section class="page"><h1>Der Plan</h1><p>${esc(C.planIntro)}</p></section>`;
+  let h = `<section class="page"><h1>Der Plan</h1><p>${esc(C.planIntro)}</p></section>` + milestonesHtml();
   for (const lv of C.levels) {
     h += `<section class="page"><h2>${lvBadge(lv.id)} ${esc(lv.title)}</h2><p class="muted">${esc(lv.blurb)}</p>`;
     for (const u of lv.units || []) {
@@ -785,7 +855,7 @@ function vAccount() {
     <div class="field" style="margin-top:12px"><label for="imp">Code einfügen</label><textarea id="imp" style="min-height:80px"></textarea></div>
     <div class="row"><button type="button" class="btn small" data-import>Übernehmen</button><button type="button" class="btn ghost small" data-reset>Alles zurücksetzen</button></div>
   </section>
-  <section class="page"><h2>Quellen und Dank</h2>${C.credits}</section>`;
+  <section class="page"><h2>Quellen und Dank</h2>${C.credits}<p class="small muted" style="margin-top:14px">© 2026 Karthik Murugesan · Brezn Deutsch. Alle Rechte vorbehalten.</p></section>`;
   return h;
 }
 function statsFor(state) {
@@ -818,7 +888,10 @@ function route() {
   let m, nav = 'home';
   closePop();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
-  if (h === 'home' || h === '') $app.innerHTML = vHome();
+  const lockKey = (m = /^(lesson|test|vocab|speak|write|listen)-([\w-]+)$/.exec(h)) && ({ lesson: 'L:', test: 'T:', vocab: 'V:', speak: 'P:', write: 'W:', listen: 'H:' }[m[1]] + m[2]);
+  const lockDay = lockKey && DAYS.find(x => x.n === itemDay[lockKey]), lockBy = lockDay && gateFor(lockDay);
+  if (lockBy) $app.innerHTML = vLocked(lockDay, lockBy);
+  else if (h === 'home' || h === '') $app.innerHTML = vHome();
   else if ((m = /^day-(\d+)$/.exec(h))) $app.innerHTML = vDay(m[1]);
   else if ((m = /^lesson-([\w-]+)$/.exec(h))) { $app.innerHTML = vLesson(m[1]); if (L[m[1]]) mountExercises($app.querySelector('[data-ex]'), L[m[1]].ex, m[1], { next: nextButton('L:' + m[1]) }); }
   else if ((m = /^test-([\w-]+)$/.exec(h))) {
