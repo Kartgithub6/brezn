@@ -167,4 +167,49 @@
   de('b1-14', `${T(['|bestimmt|unbestimmt', 'maskulin|<b>des</b> Mann<b>es</b>|<b>eines</b> Mann<b>es</b>', 'neutral|<b>des</b> Kind<b>es</b>|<b>eines</b> Kind<b>es</b>', 'feminin|<b>der</b> Frau|<b>einer</b> Frau', 'Plural|<b>der</b> Kollegen|—'])}
   <p>Maskuline und neutrale Nomen bekommen im Genitiv <b>-s</b> oder <b>-es</b>. Beim Sprechen sagt man oft <i>von + Dativ</i>: das Büro <b>vom</b> Chef. Beim Schreiben nimmt man den Genitiv: das Büro <b>des</b> Chefs.</p>
   <div class="rule"><b>n-Deklination</b>: Einige maskuline Nomen bekommen in allen Fällen außer Nominativ Singular <b>-(e)n</b>: Nomen auf <b>-e</b> (der Kollege, Kunde, Junge), auf <b>-ent, -ant, -ist</b> (Student, Praktikant, Polizist) und ein paar andere (Herr, Mensch, Nachbar).<br><span class="ex">der Kollege → den Kolleg<b>en</b> → dem Kolleg<b>en</b> → des Kolleg<b>en</b></span></div>`);
+  de('b1-15', `<p>Ein Adjektiv kann ein Nomen werden: großer Anfangsbuchstabe, aber es behält die <b>Adjektivendungen</b>.</p>
+  ${T(['|mit der/die|mit ein/eine|Plural ohne Artikel', 'maskulin|der Deutsch<b>e</b>|ein Deutsch<b>er</b>|Deutsch<b>e</b>', 'feminin|die Deutsch<b>e</b>|eine Deutsch<b>e</b>|Deutsch<b>e</b>', 'Dativ|dem Deutsch<b>en</b>|einem Deutsch<b>en</b>|Deutsch<b>en</b>'])}
+  <p>Häufig: <i>der/die Bekannte, Angestellte, Verwandte, Erwachsene, Jugendliche, Arbeitslose, Kranke</i>.</p>
+  <div class="rule">Abstrakte Dinge sind neutral: <b>das Gute</b>, <b>das Neue</b>. Nach <i>etwas, nichts, viel, wenig</i> enden sie auf <b>-es</b>: <i>etwas Neu<b>es</b>, nichts Besonder<b>es</b></i>. Nach <i>alles</i>: <b>-e</b> (alles Gut<b>e</b>!).</div>
+  <p class="ex">Ein [[Bekannter|acquaintance|der/die Bekannte]] von mir arbeitet bei Siemens. Alles Gute zum Geburtstag!</p>`);
+
+  de('b1-16', `<p>Indirekte Fragen sind <b>höflich</b> und sehr häufig: <i>Können Sie mir sagen …? Wissen Sie …? Ich weiß nicht … Ich frage mich …</i></p>
+  ${T(['Direkt|Indirekt', 'Wann <b>kommt</b> der Zug?|Können Sie mir sagen, <b>wann</b> der Zug <b>kommt</b>?', '<b>Kommt</b> der Zug pünktlich?|Wissen Sie, <b>ob</b> der Zug pünktlich <b>kommt</b>?', 'Wo <b>ist</b> die Toilette?|Ich frage mich, <b>wo</b> die Toilette <b>ist</b>.'])}
+  <div class="rule">W-Frage → das W-Wort bleibt. Ja/Nein-Frage → <b>ob</b>. In beiden Fällen steht das Verb am <b>Ende</b>.</div>
+  <div class="warn"><b>ob</b> ist nicht <b>wenn</b>. <i>Ich weiß nicht, ob er kommt</i> = Vielleicht kommt er, vielleicht nicht.</div>`);
+
+  de('b1-17', `${T(['ohne zu|mit zu', 'Modalverben: Ich <b>muss</b> arbeiten.|die meisten anderen Verben: Ich <b>versuche</b>, pünktlich <b>zu</b> sein.', '<b>werden, lassen</b>: Ich werde kommen.|<b>anfangen, aufhören, vergessen, vorhaben</b>', '<b>gehen, sehen, hören, bleiben, lernen</b>: Wir gehen essen.|<b>Lust / Zeit / keine Angst haben</b>: Ich habe keine Lust, <b>zu</b> kochen.', '|<b>Es ist</b> wichtig / schön / schwer, … <b>zu</b> …'])}
+  <div class="rule">Bei trennbaren Verben steht zu <b>in der Mitte</b>: an<b>zu</b>rufen, auf<b>zu</b>stehen, ein<b>zu</b>kaufen.</div>
+  <p class="ex">Vergiss nicht, mich [[anzurufen|to call|anrufen]]! Es ist wichtig, regelmäßig zu üben.</p>`);
+
+  de('b1-18', `${T(['|maskulin|feminin|neutral|Plural', 'Nominativ|der|die|das|die', 'Akkusativ|<b>den</b>|die|das|die', 'Dativ|<b>dem</b>|<b>der</b>|<b>dem</b>|<b>denen</b>'])}
+  <div class="rule">Zwei Fragen: (1) Welches Nomen? → Genus und Zahl. (2) Welche Rolle hat es <b>im Relativsatz</b>? → Kasus. Das Verb steht am Ende; Kommas um den Satz.</div>
+  <p class="ex">Das ist der Kollege, <b>der</b> mir geholfen hat. (er hat geholfen → Nominativ)<br>Das ist der Kollege, <b>den</b> ich gestern getroffen habe. (ich habe ihn getroffen → Akkusativ)<br>Das ist der Kollege, <b>dem</b> ich die Datei geschickt habe. (ich habe ihm geschickt → Dativ)</p>`);
+
+  de('b1-19', `${T(['Art|Beispiel', 'Präposition + Pronomen|die Firma, <b>bei der</b> ich arbeite · der Kollege, <b>mit dem</b> ich spreche', 'Orte: <b>wo</b>|die Stadt, <b>wo</b> (= in der) ich wohne', '<b>was</b> nach alles, etwas, nichts, das Beste|Das ist alles, <b>was</b> ich weiß.', '<b>was</b> für den ganzen Satz|Er hat bestanden, <b>was</b> mich sehr freut.'])}
+  <div class="rule">Die Präposition steht <b>vorne</b> und bestimmt den Kasus: <i>mit</i> + Dativ → mit <b>dem</b>, mit <b>der</b>, mit <b>denen</b>; <i>für</i> + Akkusativ → für <b>den</b>, für <b>die</b>.</div>
+  <p class="ex">Das Projekt, an dem wir [[arbeiten|work on|arbeiten an + Dat]], ist spannend.</p>`);
+
+  de('b1-20', `${T(['Konnektor|Bedeutung|Beispiel', '<b>als</b>|einmal in der Vergangenheit|<b>Als</b> ich 18 war, kam ich nach Deutschland.', '<b>wenn</b>|jetzt / Zukunft, oder jedes Mal|<b>Wenn</b> ich nach Hause komme, koche ich Tee.', '<b>während</b>|gleichzeitig|<b>Während</b> ich koche, höre ich Musik.', '<b>bevor</b>|vorher|<b>Bevor</b> du gehst, mach das Licht aus.', '<b>nachdem</b>|nachher (Plusquamperfekt)|<b>Nachdem</b> er gegessen hatte, ging er.', '<b>seit(dem)</b>|seit diesem Zeitpunkt|<b>Seit</b> ich in München wohne, fahre ich Rad.', '<b>bis</b> / <b>sobald</b>|bis zu dem Moment / sofort wenn|Warte, <b>bis</b> ich komme. <b>Sobald</b> ich es weiß, sage ich es dir.'])}
+  <div class="rule">Alle schicken das Verb ans <b>Ende</b>. Der häufigste Fehler: <b>als</b> für ein Mal in der Vergangenheit, <b>wenn</b> für Dinge, die sich wiederholen — auch in der Vergangenheit (<i>immer wenn</i>).</div>`);
+
+  de('b1-21', `${T(['gleiches Subjekt|anderes Subjekt', 'Ich lerne Deutsch, <b>um</b> in Deutschland <b>zu</b> arbeiten.|Ich spreche langsam, <b>damit</b> mich alle verstehen.', '(auch möglich: …, damit ich in Deutschland arbeiten kann.)|<b>um … zu</b> geht hier nicht.'])}
+  <div class="rule"><b>um … zu</b>: Infinitiv am Ende, kein Subjekt. <b>damit</b>: normaler Nebensatz, Verb am Ende. Die Frage dazu: <b>Wozu?</b> oder <b>Wofür?</b></div>
+  <p class="ex">Ich rufe an, um einen Termin zu [[vereinbaren|to arrange|einen Termin vereinbaren]].</p>`);
+
+  de('b1-22', `${T(['Konnektor|Bedeutung|Beispiel', '<b>sowohl … als auch</b>|beides|Ich spreche sowohl Englisch als auch Deutsch.', '<b>weder … noch</b>|keins von beiden|Er trinkt weder Kaffee noch Tee.', '<b>entweder … oder</b>|nur eins von beiden|Entweder fahren wir mit dem Zug oder mit dem Auto.', '<b>nicht nur … sondern auch</b>|das eine und dazu das andere|Die Wohnung ist nicht nur groß, sondern auch günstig.', '<b>einerseits … andererseits</b>|zwei Seiten einer Sache|Einerseits verdient man gut, andererseits hat man wenig Zeit.', '<b>je</b> + Komparativ …, <b>desto / umso</b> + Komparativ|eins hängt vom anderen ab|Je öfter ich spreche, desto sicherer werde ich.'])}
+  <div class="rule"><b>je</b>-Satz: Verb am Ende. Dann <b>desto</b> + Komparativ + <b>Verb</b> + Subjekt.</div>`);
+
+  de('b1-23', `${T(['Präposition|Bedeutung|Beispiel', '<b>wegen</b>|Grund|Wegen des Regens bleiben wir hier.', '<b>trotz</b>|Gegengrund|Trotz der Kälte gehen wir spazieren.', '<b>während</b>|in der Zeit von|Während der Arbeit telefoniere ich nicht privat.', '<b>statt</b>|an Stelle von|Statt eines Taxis nehmen wir den Bus.', '<b>innerhalb / außerhalb</b>|in / außerhalb eines Zeitraums|Bitte antworten Sie innerhalb einer Woche.'])}
+  <p>Zeit: <b>vor</b> + Dativ = in der Vergangenheit (<i>vor drei Jahren</i>) · <b>seit</b> + Dativ = von damals bis jetzt (<i>seit zwei Jahren</i>) · <b>ab</b> = von … an (<i>ab Montag</i>). Zeit ohne Präposition steht im Akkusativ: <i>jeden Tag, nächste Woche</i>.</p>
+  <div class="warn">Beim Sprechen sagen viele <i>wegen</i> + Dativ (<i>wegen dem Regen</i>). Beim Schreiben und in der Prüfung nimm den Genitiv.</div>`);
+
+  de('b1-24', `<p>Steht <b>kein Artikel</b> da, zeigt das Adjektiv selbst den Kasus: Es bekommt die Endung, die der Artikel gehabt hätte.</p>
+  ${T(['|maskulin|feminin|neutral|Plural', 'Nominativ|frisch<b>er</b> Kaffee|frisch<b>e</b> Milch|frisch<b>es</b> Brot|frisch<b>e</b> Brötchen', 'Akkusativ|frisch<b>en</b> Kaffee|frisch<b>e</b> Milch|frisch<b>es</b> Brot|frisch<b>e</b> Brötchen', 'Dativ|mit frisch<b>em</b> Kaffee|mit frisch<b>er</b> Milch|mit frisch<b>em</b> Brot|mit frisch<b>en</b> Brötchen'])}
+  <p><b>Superlativ</b>: nach dem Verb → <b>am</b> schnell<b>sten</b>. Vor einem Nomen → der / die / das schnell<b>ste</b> …</p>
+  <div class="rule">Unregelmäßig: gut – besser – am <b>besten</b> · viel – mehr – am <b>meisten</b> · gern – lieber – am <b>liebsten</b> · hoch – höher – am <b>höchsten</b> · nah – näher – am <b>nächsten</b> · groß – größer – am <b>größten</b></div>`);
+
+  de('b1-25', `${T(['Form|Bedeutung|Beispiel', '<b>Partizip I</b> = Infinitiv + <b>d</b>|aktiv, passiert gleichzeitig|das schlafen<b>d</b>e Kind (= das Kind, das schläft)', '<b>Partizip II</b>|passiv oder abgeschlossen|das reparierte Auto (= das Auto, das repariert wurde)'])}
+  <div class="rule">Vor einem Nomen bekommen sie normale <b>Adjektivendungen</b>: der ankommend<b>e</b> Zug, ein gebraucht<b>es</b> Fahrrad, mit gekocht<b>en</b> Kartoffeln.<br>Nach einem Verb beschreibt das Partizip I, wie etwas passiert: <i>Er kam <b>lachend</b> ins Zimmer.</i></div>
+  <p class="ex">Achtung, [[kochendes|boiling|kochen → kochend]] Wasser! Ich habe ein gebrauchtes Fahrrad gekauft.</p>`);
 })();

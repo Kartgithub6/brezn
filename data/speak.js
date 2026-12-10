@@ -318,5 +318,114 @@ sc30: { level: 'B1', title: 'Zug fällt aus', place: 'Hauptbahnhof, Info-Schalte
     { say: 'Ja, leider. Wegen des Unwetters fallen heute viele Züge aus.', task: 'Ask if there is another connection.', need: [['Verbindung', 'verbindung|zug|bus'], ['Frage', 'gibt es|wann|kann ich']], model: 'Gibt es eine Ersatzverbindung?' },
     { say: 'Sie können um 14:20 Uhr über Augsburg fahren.', task: 'Ask if your ticket is valid for that train.', need: [['Fahrkarte', 'fahrkarte|ticket'], ['gilt', 'gilt|gültig|gueltig']], model: 'Gilt meine Fahrkarte auch für diesen Zug?' },
     { say: 'Ja, die gilt. Sie kommen etwa eine Stunde später an.', task: 'Ask if you get part of the price back (Genitiv: ein Teil des …).', need: [['zurück', 'zurück|zurueck|erstattet|erstattung'], ['Genitiv', 'des fahrpreises|des preises|des geldes|des tickets']], model: 'Bekomme ich einen Teil des Fahrpreises zurück?' }
+  ] },
+sc31: { level: 'B1', title: 'Neue Leute auf der Party', place: 'Geburtstagsparty', setting: 'Du bist auf der Party einer Kollegin und kennst kaum jemanden. Ein Gast spricht dich an.',
+  you: 'Gast', them: 'Tim',
+  useful: ['Ich bin ein Bekannter / eine Bekannte von …', 'Die meisten hier sind Kollegen / Verwandte.', 'Gibt es etwas Neues bei dir?', 'Nichts Besonderes.'],
+  turns: [
+    { say: 'Hallo! Woher kennst du Lena?', task: 'Say you are a colleague, or an acquaintance through work (Bekannte/r).', need: [['Beziehung', 'bekannt|kollege|kollegin|arbeit']], model: 'Ich bin ein Bekannter von Lena, wir arbeiten zusammen.' },
+    { say: 'Ah, schön. Ich bin ihr Cousin. Kennst du hier viele Leute?', task: 'Say not many — most are her relatives (Verwandte).', need: [['nicht viele', 'nicht viele|nicht so viele|kaum|wenige|niemand'], ['Verwandte', 'verwandte|familie']], model: 'Nicht so viele. Die meisten hier sind wohl ihre Verwandten.' },
+    { say: 'Stimmt, die halbe Familie ist da. Und, gibt es bei dir etwas Neues?', task: 'Say something new: you are learning for the B2 exam.', need: [['Neues', 'neues|neu'], ['Prüfung / Kurs', 'prüfung|pruefung|kurs|b2']], model: 'Ja, es gibt etwas Neues: Ich lerne gerade für die B2-Prüfung.' },
+    { say: 'Viel Erfolg! Wollen wir uns was zu trinken holen?', task: 'Say gladly and suggest wishing Lena all the best together.', need: [['gern', 'gern|klar|gute idee'], ['Alles Gute', 'alles gute|gratulieren']], model: 'Gern! Und dann wünschen wir Lena zusammen alles Gute.' }
+  ] },
+sc32: { level: 'B1', title: 'Am Empfang nachfragen', place: 'Rathaus, Information', setting: 'Du musst im Bürgerbüro deine neue Adresse anmelden. Du fragst höflich am Empfang.',
+  you: 'Besucher(in)', them: 'Mitarbeiter am Empfang',
+  useful: ['Können Sie mir sagen, wo …?', 'Wissen Sie, ob …?', 'Darf ich fragen, wie lange …?', 'Ich möchte mich erkundigen, …'],
+  turns: [
+    { say: 'Guten Morgen, was kann ich für Sie tun?', task: 'Ask where you can register your address (indirect question).', need: [['indirekt', 'können sie mir sagen|koennen sie mir sagen|wissen sie|ich möchte wissen|ich moechte wissen'], ['wo', 'wo ']], model: 'Guten Morgen. Können Sie mir sagen, wo ich meine neue Adresse anmelden kann?' },
+    { say: 'Das ist im zweiten Stock, Zimmer 214.', task: 'Ask whether you need an appointment (ob).', need: [['ob', 'ob '], ['Termin', 'termin']], model: 'Danke. Wissen Sie, ob ich einen Termin brauche?' },
+    { say: 'Normalerweise ja, aber heute gibt es freie Termine ohne Anmeldung.', task: 'Ask how long it usually takes (indirect W-question).', need: [['wie lange', 'wie lange'], ['indirekt', 'darf ich fragen|wissen sie|können sie mir sagen|koennen sie mir sagen']], model: 'Darf ich fragen, wie lange es ungefähr dauert?' },
+    { say: 'Etwa zwanzig Minuten. Bringen Sie Ihren Pass und den Mietvertrag mit.', task: 'Say you have both with you and thank him.', need: [['dabei', 'dabei|mitgebracht|habe'], ['Dank', 'dank']], model: 'Beides habe ich dabei. Vielen Dank für die Auskunft!' }
+  ] },
+sc33: { level: 'B1', title: 'Pläne fürs Wochenende', place: 'Freitag nach der Arbeit', setting: 'Dein Kollege Felix fragt, was du am Wochenende vorhast.',
+  you: 'Du', them: 'Felix',
+  useful: ['Ich habe vor, … zu …', 'Ich habe keine Lust, … zu …', 'Hast du Lust, … zu …?', 'Es macht Spaß, … zu …'],
+  turns: [
+    { say: 'Und, was hast du am Wochenende vor?', task: 'Say what you plan (vorhaben … zu).', need: [['vorhaben', 'habe vor|vorhabe|habe ich vor'], ['zu', ' zu ']], model: 'Ich habe vor, am Samstag in den Bergen zu wandern.' },
+    { say: 'Cool! Und am Sonntag?', task: 'Say you don\'t feel like doing anything (keine Lust … zu).', need: [['keine Lust', 'keine lust'], ['zu', ' zu ']], model: 'Am Sonntag habe ich keine Lust, viel zu machen. Ich will mich nur entspannen.' },
+    { say: 'Verstehe ich. Ich fange gerade an, Klettern zu lernen.', task: 'Say it sounds fun and ask if he feels like going together sometime.', need: [['Spaß', 'spaß|spass|toll|cool|super'], ['Lust zu', 'hast du lust|lust']], model: 'Das macht bestimmt Spaß! Hast du Lust, mal zusammen klettern zu gehen?' },
+    { say: 'Gern! Nächste Woche vielleicht?', task: 'Agree and say you will try not to forget (vergessen … zu).', need: [['Zustimmung', 'gern|gut|ja|klar'], ['vergessen', 'vergessen|erinnern|denke dran|denke daran']], model: 'Ja, gern! Ich versuche, es nicht zu vergessen.' }
+  ] },
+sc34: { level: 'B1', title: 'Im Elektronikgeschäft', place: 'Elektronikmarkt', setting: 'Du suchst einen neuen Laptop für die Arbeit. Der Verkäufer fragt, was du brauchst.',
+  you: 'Kunde / Kundin', them: 'Verkäufer',
+  useful: ['Ich suche einen Laptop, der …', 'Ich brauche etwas, mit dem ich …', 'Der, den Sie mir gezeigt haben, …', 'Haben Sie auch einen, der …?'],
+  turns: [
+    { say: 'Kann ich Ihnen helfen?', task: 'Say you are looking for a laptop that is light (relative clause).', need: [['Laptop', 'laptop|notebook|computer'], ['Relativsatz', 'der |das ']], model: 'Ja, ich suche einen Laptop, der leicht ist und lange hält.' },
+    { say: 'Wofür brauchen Sie ihn?', task: 'Say: for work, with which you do simulations (mit dem).', need: [['mit dem', 'mit dem'], ['Arbeit', 'arbeit|simulation|programm|beruf']], model: 'Für die Arbeit. Ich brauche ein Gerät, mit dem ich Simulationen machen kann.' },
+    { say: 'Dann empfehle ich dieses Modell. Der Akku hält zwölf Stunden.', task: 'Ask if there is one that is cheaper (relative clause).', need: [['günstiger', 'günstiger|guenstiger|billiger'], ['Relativsatz', 'einen, der|einen der|eins, das|eins das|der ']], model: 'Haben Sie auch einen, der etwas günstiger ist?' },
+    { say: 'Ja, der hier ist im Angebot, aber er hat weniger Speicher.', task: 'Decide: you take the one he showed you first (den …).', need: [['nehme', 'nehme|kaufe'], ['den', 'den ']], model: 'Dann nehme ich doch den, den Sie mir zuerst gezeigt haben.' }
+  ] },
+sc35: { level: 'B1', title: 'Meine Stadt zeigen', place: 'München, Marienplatz', setting: 'Eine Freundin aus Schweden besucht dich. Du zeigst ihr deine Lieblingsorte.',
+  you: 'Gastgeber(in)', them: 'Emma',
+  useful: ['Das ist der Platz, wo …', 'Das ist das Café, in dem …', 'Das ist der Markt, auf dem …', 'Das Beste, was …'],
+  turns: [
+    { say: 'Wow, hier ist viel los! Wo sind wir?', task: 'Say this is the square where everyone meets (wo).', need: [['Platz', 'platz|marienplatz'], ['wo', 'wo ']], model: 'Das ist der Marienplatz, wo sich alle treffen.' },
+    { say: 'Und was ist das dort?', task: 'Say it is the market where you buy fresh fruit (auf dem / wo).', need: [['Markt', 'markt'], ['Relativsatz', 'auf dem|wo ']], model: 'Das ist der Viktualienmarkt, auf dem ich oft frisches Obst kaufe.' },
+    { say: 'Hast du hier ein Lieblingscafé?', task: 'Point out the café in which you often learn German (in dem).', need: [['in dem', 'in dem|wo '], ['Café', 'café|cafe']], model: 'Ja, da drüben ist das Café, in dem ich oft Deutsch lerne.' },
+    { say: 'Was sollte ich in München unbedingt machen?', task: 'Say the best thing that you know is the beer garden (das Beste, was …).', need: [['was', 'was '], ['Biergarten', 'biergarten']], model: 'Das Beste, was ich kenne, ist ein Abend im Biergarten.' }
+  ] },
+sc36: { level: 'B1', title: 'Über den Lebenslauf sprechen', place: 'Vorstellungsgespräch', setting: 'Die Personalerin geht mit dir deinen Lebenslauf durch.',
+  you: 'Bewerber(in)', them: 'Frau Berger',
+  useful: ['Als ich … war, …', 'Nachdem ich … hatte, …', 'Während des Studiums …', 'Seit … arbeite ich …'],
+  turns: [
+    { say: 'Erzählen Sie mal: Wo sind Sie aufgewachsen?', task: 'Say where you grew up and what you wanted to be as a child (als).', need: [['aufgewachsen', 'aufgewachsen|geboren'], ['als', 'als ich']], model: 'Ich bin in Chennai aufgewachsen. Als ich ein Kind war, wollte ich Ingenieur werden.' },
+    { say: 'Und was haben Sie nach der Schule gemacht?', task: 'Say what you did after finishing school (nachdem + Plusquamperfekt).', need: [['nachdem', 'nachdem'], ['Plusquamperfekt', 'hatte']], model: 'Nachdem ich die Schule abgeschlossen hatte, habe ich Elektrotechnik studiert.' },
+    { say: 'Haben Sie während des Studiums schon gearbeitet?', task: 'Say what you did while studying (während).', need: [['während', 'während|waehrend'], ['Arbeit', 'praktikum|gearbeitet|job|werkstudent']], model: 'Ja, während ich studiert habe, habe ich ein Praktikum gemacht.' },
+    { say: 'Und seit wann sind Sie in Deutschland?', task: 'Say since when, and what you have done since then (seit / seitdem).', need: [['seit', 'seit'], ['Jahr', 'jahr|20']], model: 'Seit 2024. Seitdem lerne ich Deutsch und habe meinen Master gemacht.' }
+  ] },
+sc37: { level: 'B1', title: 'Warum lernst du Deutsch?', place: 'Pause im Deutschkurs', setting: 'Eine neue Kursteilnehmerin fragt dich nach deinen Zielen.',
+  you: 'Kursteilnehmer(in)', them: 'Olga',
+  useful: ['Ich lerne Deutsch, um … zu …', '…, damit …', 'Wozu …?', 'Ich übe jeden Tag, damit …'],
+  turns: [
+    { say: 'Warum lernst du eigentlich Deutsch?', task: 'Give your goal with um … zu.', need: [['um', 'um '], ['zu', ' zu ']], model: 'Ich lerne Deutsch, um als Ingenieur in Deutschland zu arbeiten.' },
+    { say: 'Und wie lernst du zu Hause?', task: 'Say you use an app every day so that you don\'t forget words (damit).', need: [['damit', 'damit'], ['App / jeden Tag', 'app|jeden tag|täglich|taeglich']], model: 'Ich benutze jeden Tag eine App, damit ich die Wörter nicht vergesse.' },
+    { say: 'Gute Idee. Ich habe Angst vor der Sprechprüfung.', task: 'Suggest practising together so that you both get more confident (damit / um … zu).', need: [['Vorschlag', 'wir könnten|wir koennten|lass uns|sollen wir|wollen wir'], ['Zweck', 'damit|um ']], model: 'Wir könnten zusammen üben, damit wir beide sicherer werden.' },
+    { say: 'Super! Wann hast du Zeit?', task: 'Suggest a day and say why it suits you.', need: [['Tag', 'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|morgen'], ['Grund', 'weil|da |denn|um ']], model: 'Am Mittwoch nach dem Kurs, weil ich da keine Schicht habe.' }
+  ] },
+sc38: { level: 'B1', title: 'Homeoffice oder Büro?', place: 'Teammeeting', setting: 'Dein Team diskutiert, wie viele Tage man im Homeoffice arbeiten darf. Die Teamleiterin fragt nach deiner Meinung.',
+  you: 'Mitarbeiter(in)', them: 'Teamleiterin Frau Roth',
+  useful: ['Einerseits …, andererseits …', 'sowohl … als auch …', 'nicht nur …, sondern auch …', 'Je …, desto …'],
+  turns: [
+    { say: 'Was halten Sie vom Homeoffice?', task: 'Give a balanced opinion with einerseits … andererseits.', need: [['einerseits', 'einerseits'], ['andererseits', 'andererseits']], model: 'Einerseits spare ich Zeit, andererseits sehe ich das Team seltener.' },
+    { say: 'Was ist für Sie im Büro besser?', task: 'Say: not only … but also (nicht nur … sondern auch).', need: [['nicht nur', 'nicht nur'], ['sondern (auch)', 'sondern']], model: 'Im Büro kann ich nicht nur schneller Fragen stellen, sondern lerne auch die Kollegen besser kennen.' },
+    { say: 'Und was brauchen Sie zu Hause?', task: 'Say you need both a good chair and a second screen (sowohl … als auch).', need: [['sowohl', 'sowohl'], ['als auch', 'als auch']], model: 'Ich brauche sowohl einen guten Stuhl als auch einen zweiten Bildschirm.' },
+    { say: 'Wie viele Tage Homeoffice wären ideal?', task: 'Suggest a number and justify with je … desto.', need: [['je', 'je '], ['desto', 'desto|umso']], model: 'Zwei Tage. Je besser die Mischung ist, desto zufriedener ist das Team.' }
+  ] },
+sc39: { level: 'B1', title: 'Einen Termin verschieben', place: 'Telefon', setting: 'Du hast morgen einen Termin bei einer Beraterin der Arbeitsagentur, kannst aber wegen einer Schicht nicht kommen.',
+  you: 'Kunde / Kundin', them: 'Frau Huber, Beraterin',
+  useful: ['Wegen meiner Arbeit …', 'Könnten wir den Termin verschieben?', 'Ab Montag habe ich …', 'innerhalb der nächsten Woche'],
+  turns: [
+    { say: 'Huber, guten Tag.', task: 'Say who you are and that you can\'t come tomorrow because of your shift (wegen + Genitiv).', need: [['wegen', 'wegen'], ['Schicht / Arbeit', 'schicht|arbeit|dienst']], model: 'Guten Tag, hier ist Murugesan. Wegen meiner Schicht kann ich morgen leider nicht kommen.' },
+    { say: 'Kein Problem. Wann hätten Sie denn Zeit?', task: 'Say from Monday you are free in the mornings (ab).', need: [['ab', 'ab '], ['vormittags', 'vormittag|morgens|früh|frueh']], model: 'Ab Montag habe ich vormittags Zeit.' },
+    { say: 'Am Dienstag um zehn wäre etwas frei.', task: 'Accept and ask if you should send documents beforehand (vorher).', need: [['Zustimmung', 'passt|gut|gern|ja'], ['vorher', 'vorher|vorab']], model: 'Das passt gut. Soll ich Ihnen die Unterlagen vorher schicken?' },
+    { say: 'Ja, bitte innerhalb der nächsten drei Tage.', task: 'Confirm and repeat the deadline (spätestens / innerhalb).', need: [['Frist', 'spätestens|spaetestens|innerhalb|bis'], ['Dank', 'dank']], model: 'Gut, ich schicke sie spätestens am Freitag. Vielen Dank!' }
+  ] },
+sc40: { level: 'B1', title: 'Im Restaurant', place: 'Wirtshaus in München', setting: 'Du gehst mit einem Kollegen aus Indien essen. Du bestellst und empfiehlst etwas.',
+  you: 'Gast', them: 'Kellnerin',
+  useful: ['Was ist die Spezialität des Hauses?', 'Ich hätte gern …', 'Das schmeckt hier am besten.', 'Zusammen, bitte.'],
+  turns: [
+    { say: 'Grüß Gott! Was darf ich Ihnen bringen?', task: 'Ask for the house speciality (Genitiv).', need: [['Spezialität', 'spezialität|spezialitaet'], ['des Hauses', 'des hauses']], model: 'Grüß Gott! Was ist die Spezialität des Hauses?' },
+    { say: 'Der Schweinebraten mit Knödeln. Aber wir haben auch frische Käsespätzle.', task: 'Order the Käsespätzle and a cold drink (adjective without article).', need: [['hätte gern', 'hätte gern|haette gern|nehme|möchte|moechte'], ['kalt', 'kaltes|kalte|kalten']], model: 'Ich hätte gern die Käsespätzle und ein kaltes Wasser, bitte.' },
+    { say: 'Und Ihr Kollege?', task: 'Recommend the roast to your colleague (am besten / das beste).', need: [['Superlativ', 'am besten|das beste|der beste|am leckersten']], model: 'Er nimmt den Schweinebraten. Der schmeckt hier am besten.' },
+    { say: 'Hat es Ihnen geschmeckt? Zusammen oder getrennt?', task: 'Say it was delicious and pay together.', need: [['lecker', 'lecker|sehr gut|ausgezeichnet'], ['zusammen', 'zusammen']], model: 'Es war sehr lecker, danke! Zusammen, bitte.' }
+  ] },
+sc41: { level: 'B1', title: 'Über eine Nachricht sprechen', place: 'Kaffeeküche', setting: 'Deine Kollegin hat in der Zeitung etwas über steigende Mieten gelesen.',
+  you: 'Kollege / Kollegin', them: 'Anna',
+  useful: ['Laut dem Bericht …', 'die steigenden Mieten', 'Ich habe gelesen, dass …', 'Meiner Meinung nach …'],
+  turns: [
+    { say: 'Hast du gelesen? Die Mieten in München sind schon wieder gestiegen.', task: 'Say you read it too and mention the rising rents (die steigenden Mieten).', need: [['gelesen', 'gelesen|gehört|gesehen'], ['steigend', 'steigend']], model: 'Ja, ich habe es auch gelesen. Die steigenden Mieten sind ein großes Problem.' },
+    { say: 'Laut dem Bericht zahlt man jetzt über zwanzig Euro pro Quadratmeter.', task: 'React and say what you pay (laut / ungefähr).', need: [['Reaktion', 'wahnsinn|krass|unglaublich|teuer|echt'], ['Zahl', 'euro|zahle|bezahle']], model: 'Wahnsinn! Ich zahle zum Glück nur ungefähr fünfzehn Euro.' },
+    { say: 'Was sollte die Stadt deiner Meinung nach tun?', task: 'Give your opinion (meiner Meinung nach + sollte).', need: [['Meinung', 'meiner meinung nach|ich finde|ich denke'], ['sollte', 'sollte|müsste|muesste']], model: 'Meiner Meinung nach sollte die Stadt mehr bezahlbare Wohnungen bauen.' },
+    { say: 'Ja, aber das dauert Jahre …', task: 'Agree partly with zwar … aber.', need: [['zwar', 'zwar'], ['aber', 'aber']], model: 'Das stimmt zwar, aber irgendwann muss man anfangen.' }
+  ] },
+sc42: { level: 'B1', title: 'Ein Abschiedsfest planen', place: 'Prüfungsformat B1: Gemeinsam etwas planen', setting: 'Eure Kursleiterin geht in Rente. Ihr plant zu zweit ein kleines Abschiedsfest: wann, wo, Essen, Geschenk.',
+  you: 'Teilnehmer(in) A', them: 'Teilnehmer(in) B',
+  useful: ['Wie wäre es mit …?', 'Ich schlage vor, dass …', 'Das ist eine gute Idee, aber …', 'Also, wir machen …'],
+  turns: [
+    { say: 'Frau Schneider geht nächsten Monat in Rente. Wann sollen wir das Fest machen?', task: 'Suggest a day and give a reason.', need: [['Vorschlag', 'wie wäre es|wie waere es|ich schlage|wir könnten|wir koennten|lass uns'], ['Grund', 'weil|da |denn']], model: 'Wie wäre es mit dem letzten Kurstag, weil dann alle da sind?' },
+    { say: 'Gut. Und wo? Im Kursraum ist es ein bisschen langweilig.', task: 'Suggest a place (Relativsatz: ein Café, in dem / wo …).', need: [['Ort', 'café|cafe|restaurant|biergarten|park'], ['Relativsatz', 'in dem|wo |das ']], model: 'Wir könnten in das Café gehen, in dem wir oft nach dem Kurs sitzen.' },
+    { say: 'Gute Idee! Sollen wir Essen mitbringen oder bestellen?', task: 'Give your opinion with einerseits … andererseits, then decide.', need: [['abwägen', 'einerseits|andererseits|zwar'], ['Entscheidung', 'bestellen|mitbringen|kochen']], model: 'Einerseits ist Bestellen einfacher, andererseits ist Mitbringen persönlicher. Ich würde vorschlagen, dass jeder etwas mitbringt.' },
+    { say: 'Okay. Und was schenken wir ihr?', task: 'Suggest a present so that she remembers the course (damit / um … zu).', need: [['Geschenk', 'buch|blumen|gutschein|album|foto|karte'], ['Zweck', 'damit|um ']], model: 'Ein Fotoalbum mit Bildern vom Kurs, damit sie sich an uns erinnert.' },
+    { say: 'Perfekt. Fassen wir zusammen?', task: 'Sum up the plan.', need: [['Zusammenfassung', 'also|zusammengefasst'], ['Café', 'café|cafe'], ['Fotoalbum', 'album|foto']], model: 'Also: Wir feiern am letzten Kurstag im Café, jeder bringt etwas zu essen mit, und wir schenken ihr ein Fotoalbum.' }
   ] }
 };
