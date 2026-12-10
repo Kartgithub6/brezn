@@ -259,6 +259,40 @@ function placeResult(idx) {
 let placeMarks = [], placeQs = [];
 const qsLv = i => placeQs[i] && placeQs[i].lv;
 
+/* ---------- exam timer ---------- */
+var timerH = null;
+function startTimerUi(t) {
+  clearInterval(timerH); timerH = null;
+  const box = $app.querySelector('[data-timer]'); if (!box) return;
+  const clock = box.querySelector('[data-clock]'), go = box.querySelector('[data-timer-go]');
+  go.onclick = () => {
+    const end = Date.now() + (+box.dataset.timer) * 60000; go.hidden = true; box.classList.add('on');
+    const tick = () => {
+      const left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+      clock.textContent = `${m}:${String(s).padStart(2, '0')}`;
+      if (left <= 5 * 60000) box.classList.add('warn');
+      if (!left) { clearInterval(timerH); timerH = null; box.classList.add('over'); clock.textContent = 'Zeit ist um!'; toast('⏱ Die Zeit ist um — gib jetzt ab.'); }
+    };
+    tick(); timerH = setInterval(tick, 1000);
+  };
+}
+function mocksHtml() {
+  const ms = Object.entries(TS).filter(([, t]) => t.kind === 'mock');
+  if (!ms.length) return '';
+  return `<section class="page"><h2 style="margin-top:0">Probeprüfungen</h2><p class="muted small">Jeden Sonntag eine: alle Lese-, Sprachbaustein- und Hörteile am Stück, mit Timer. So trainierst du Tempo und Ausdauer.</p><ul class="items">${ms.map(([id, t]) => `<li><a class="item k-T${best(id) >= PASS ? ' done' : ''}" href="#test-${id}"><span class="ic">${best(id) >= PASS ? '✓' : 'P'}</span><span><span class="t">${esc(t.title)}</span><br><span class="s">${t.ex.filter(q => q.t !== 'text').length} Aufgaben · ca. ${t.time} Min.${st.scores[id] ? ' · zuletzt ' + st.scores[id].last + '%, beste ' + st.scores[id].best + '%' : ''}</span></span></a></li>`).join('')}</ul></section>`;
+}
+function sundayHtml() {
+  if (new Date().getDay() !== 0) return '';
+  const lv = levelPassed('B1') || currentDay().level === 'B2' ? 'B2' : levelPassed('A2') || currentDay().level === 'B1' ? 'B1' : '';
+  const id = lv && 'mock-' + lv.toLowerCase() + '-1'; if (!id || !TS[id]) return '';
+  const doneToday = st.scores[id] && dayNum() === dayNum(st.scores[id].t);
+  return doneToday ? '' : `<a class="mile-strip sunday" href="#test-${id}"><span aria-hidden="true">📝</span><b>Sonntag ist Probeprüfungstag: ${esc(TS[id].title)} (${TS[id].time} Min.)</b><span aria-hidden="true">›</span></a>`;
+}
+
+/* ---------- explanation language ---------- */
+function lang() { return (st.flags.lang && st.flags.lang.v) || 'en'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return; st.flags.lang = { v: b.dataset.lang, t: now() }; save(); const y = scrollY; route(); scrollTo(0, y); });
+
 /* ---------- Fehlertrainer ---------- */
 function vFehler() {
   const live = liveMist();
@@ -329,7 +363,8 @@ function milestones() {
     { id: 'cards50', i: '🃏', t: '50 Karten', s: '50 Wörter mit Karten gelernt', ok: cards >= 50 },
     { id: 'cards200', i: '📚', t: '200 Karten', s: '200 Wörter mit Karten gelernt', ok: cards >= 200 },
     { id: 'talk10', i: '🎙️', t: '10 Gespräche', s: 'Zehn Sprechübungen bestanden', ok: talks >= 10 },
-    { id: 'fix25', i: '🛠️', t: 'Fehler-Profi', s: '25 Fehler im Fehlertrainer ausgebessert', ok: fixedMist() >= 25 }
+    { id: 'fix25', i: '🛠️', t: 'Fehler-Profi', s: '25 Fehler im Fehlertrainer ausgebessert', ok: fixedMist() >= 25 },
+    { id: 'mock1', i: '📝', t: 'Probeprüfung bestanden', s: 'Eine ganze Probeprüfung mit 60%', ok: Object.keys(TS).some(k => TS[k].kind === 'mock' && best(k) >= PASS), big: true }
   ];
   for (const lv of C.levels) m.push({ id: 'lv-' + lv.id, i: lv.icon, t: `${lv.name} geschafft`, s: `Großer Test ${lv.id} mit 60% bestanden`, ok: !!((lv.final && (best(lv.final) >= PASS || outLevel(lv.id))) || placed(lv.id)), big: true });
   for (const e of (window.EXAMS || [])) m.push({ id: 'ex-' + e.level, i: '🏅', t: `Prüfungsfit ${e.level}`, s: `Alle Lese- und Sprachbausteinteile ${e.level} ab 60%`, ok: e.parts.every(id => best(id) >= PASS), big: true });
@@ -370,6 +405,7 @@ function vHome() {
       <div class="stat sky"><b>${avgScore() ? avgScore() + '%' : '–'}</b><span>Ø Punktzahl</span></div>
     </div>
     ${milestonesHtml(true)}
+    ${sundayHtml()}
     ${liveMist().length ? `<a class="mile-strip fehl" href="#fehler"><span aria-hidden="true">🎯</span><b>Fehlertrainer: ${liveMist().length} ${liveMist().length === 1 ? 'Fehler' : 'Fehler'} wiederholen</b><span aria-hidden="true">›</span></a>` : ''}
     ${itemsList(d)}
   </section>`;
@@ -436,7 +472,8 @@ function vLesson(id) {
     <div class="spread"><h1 style="margin:0">${esc(l.title)}</h1>${lvBadge(l.level)}</div>
     <p class="muted">${esc(l.sub || '')}</p>
     ${bookRef(l.book)}
-    <div class="concept">${hl(l.concept)}</div>
+    ${l.conceptDe ? `<div class="langsw" role="group" aria-label="Sprache der Erklärung"><button type="button" data-lang="en" aria-pressed="${lang() !== 'de'}">English</button><button type="button" data-lang="de" aria-pressed="${lang() === 'de'}">Deutsch</button></div>` : ''}
+    <div class="concept">${hl(l.conceptDe && lang() === 'de' ? l.conceptDe : l.concept)}</div>
     <details class="notes" ${note ? '' : 'open'}><summary>Meine Notizen</summary>
       <p class="small muted">Schreib die Regel in deinen eigenen Worten auf. Das hilft mehr als Lesen.</p>
       <textarea data-note="${esc(id)}" aria-label="Notizen">${esc(note)}</textarea><span class="saved" data-saved="${esc(id)}"></span></details>
@@ -445,7 +482,7 @@ function vLesson(id) {
 }
 function vTest(id) {
   const t = TS[id]; if (!t) return vMissing();
-  const isLevel = t.kind === 'level', isExam = t.kind === 'exam';
+  const isLevel = t.kind === 'level', isExam = t.kind === 'exam' || t.kind === 'mock';
   const isPlace = t.kind === 'place';
   return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : isPlace ? '<div class="crumbs"><a href="#home">Heute</a> · Einstufung</div>' : crumbs('T:' + id, t.level)) + `<section class="page">
     <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${isPlace ? '<span class="badge">A1 – B2</span>' : lvBadge(t.level)}</div>
@@ -453,7 +490,7 @@ function vTest(id) {
     <p class="muted">${esc(t.sub || '')}</p>
     ${isLevel ? `<p class="notice">Ab <b>${PASS}%</b> öffnet sich das nächste Level. Ab <b>${OUT}%</b> gilt das ganze Level ${lvName(t.level)} als erledigt — auch Lektionen, die du noch nicht gemacht hast.</p>` : ''}
     ${t.ex.some(q => q.audio) ? `<p class="notice small">🔊 Ton an! Drück bei jedem Hörtext auf „Abspielen“. Das Transkript siehst du nach dem Abgeben.</p>` : ''}
-    ${t.time ? `<p class="notice gold small">Zeit wie in der Prüfung: etwa ${t.time} Minuten. Stell dir einen Timer.</p>` : ''}
+    ${t.time ? `<div class="timer" data-timer="${t.time}"><span>⏱ Zeit wie in der Prüfung: <b data-clock>${t.time}:00</b></span><button type="button" class="btn small" data-timer-go>Timer starten</button></div>` : ''}
     <div data-ex></div></section>`;
 }
 
@@ -910,6 +947,7 @@ function vListen(n) {
 }
 function vExam() {
   let h = `<section class="page"><h1>Prüfungstraining</h1><p class="muted">Aufgaben im Format von telc und Goethe — selbst geschrieben, nicht aus echten Prüfungen. Für echte Modelltests nutze die kostenlosen Übungstests der Prüfungsanbieter (Links unten).</p></section>`;
+  h += mocksHtml();
   for (const e of EX) {
     h += `<section class="page"><div class="spread"><h2 style="margin:0">${esc(e.title)}</h2>${lvBadge(e.level)}</div><p class="muted small">${esc(e.sub)}</p><ul class="items">` +
       e.parts.map(id => { const t = TS[id]; return `<li><a class="item k-T${best(id) >= PASS ? ' done' : ''}" href="#test-${id}"><span class="ic">${best(id) >= PASS ? '✓' : 'T'}</span><span><span class="t">${esc(t.title)}</span><br><span class="s">${t.ex.filter(q => q.t !== 'text').length} Aufgaben · ca. ${t.time} Min.</span></span>${has(id) ? `<span class="sc${best(id) < PASS ? ' low' : ''}">${best(id)}%</span>` : ''}</a></li>`; }).join('') +
@@ -973,6 +1011,8 @@ function vReset() {
 }
 function vAccount() {
   let h = '';
+  h += `<section class="page"><h2 style="margin-top:0">Erklärungen</h2><p class="small muted">Ab B1 gibt es jede Grammatik-Erklärung auch auf Deutsch — in einfacher Sprache. Du kannst auch auf jeder Lektion umschalten.</p>
+    <div class="langsw" role="group" aria-label="Sprache der Erklärungen"><button type="button" data-lang="en" aria-pressed="${lang() !== 'de'}">English</button><button type="button" data-lang="de" aria-pressed="${lang() === 'de'}">Deutsch (ab B1)</button></div></section>`;
   if (Sync.user) h += `<section class="page"><h1>Dein Konto</h1>
     <div class="field"><label for="dn">Name</label><input id="dn" value="${esc(Sync.name)}" maxlength="40"></div>
     <p class="small muted">${esc(Sync.user.email)} · ${Sync.err ? '' : 'Fortschritt wird automatisch gespeichert.'}${Sync.isAdmin ? ' · <b>Admin</b>' : ''}</p>
@@ -1022,6 +1062,7 @@ function route() {
   let m, nav = 'home';
   closePop();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+  clearInterval(timerH); timerH = null;
   const lockKey = (m = /^(lesson|test|vocab|speak|write|listen)-([\w-]+)$/.exec(h)) && ({ lesson: 'L:', test: 'T:', vocab: 'V:', speak: 'P:', write: 'W:', listen: 'H:' }[m[1]] + m[2]);
   const lockDay = lockKey && DAYS.find(x => x.n === itemDay[lockKey]), lockBy = lockDay && gateFor(lockDay);
   if (lockBy) $app.innerHTML = vLocked(lockDay, lockBy);
@@ -1033,7 +1074,7 @@ function route() {
   else if ((m = /^lesson-([\w-]+)$/.exec(h))) { $app.innerHTML = vLesson(m[1]); if (L[m[1]]) mountExercises($app.querySelector('[data-ex]'), L[m[1]].ex, m[1], { next: nextButton('L:' + m[1]) }); }
   else if ((m = /^test-([\w-]+)$/.exec(h))) {
     $app.innerHTML = vTest(m[1]); const t = TS[m[1]];
-    if (t) { nav = t.kind === 'exam' ? 'exam' : 'home'; mountExercises($app.querySelector('[data-ex]'), t.ex, m[1], { place: t.kind === 'place', levelOut: t.kind === 'level' ? t.level : null, next: t.kind === 'exam' ? '<a class="btn ghost" href="#exam">Zum Prüfungstraining</a>' : (itemDay['T:' + m[1]] ? nextButton('T:' + m[1]) : '<a class="btn ghost" href="#home">Zur Übersicht</a>') }); }
+    if (t) { nav = t.kind === 'exam' || t.kind === 'mock' ? 'exam' : 'home'; startTimerUi(t); mountExercises($app.querySelector('[data-ex]'), t.ex, m[1], { place: t.kind === 'place', levelOut: t.kind === 'level' ? t.level : null, next: t.kind === 'exam' ? '<a class="btn ghost" href="#exam">Zum Prüfungstraining</a>' : (itemDay['T:' + m[1]] ? nextButton('T:' + m[1]) : '<a class="btn ghost" href="#home">Zur Übersicht</a>') }); }
   }
   else if ((m = /^vocab-([\w-]+)$/.exec(h))) { $app.innerHTML = vVocab(m[1]); if (V[m[1]]) mountVocab(m[1]); }
   else if (h === 'cards' || h === 'cards-words') { const tab = h === 'cards-words' ? 'words' : 'review'; $app.innerHTML = vCards(tab); mountCards(tab); nav = 'cards'; }

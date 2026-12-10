@@ -206,5 +206,45 @@ sc18: { level: 'B2', title: 'Der Chefin berichten', place: 'Büro der Chefin', s
     { say: 'Okay. Mein Vorschlag wäre, dass alle zwei Tage pro Woche im Homeoffice arbeiten.', task: 'Name one advantage and one disadvantage.', need: [['Vorteil', 'vorteil|spart|gut ist'], ['Nachteil', 'nachteil|allerdings|aber|problem']], model: 'Ein Vorteil ist, dass wir weniger Strom im Büro brauchen. Ein Nachteil ist allerdings, dass sich das Team seltener sieht.' },
     { say: 'Was schlägst du also vor?', task: 'Suggest a compromise.', need: [['Kompromiss', 'kompromiss|einen tag|ein tag'], ['Vorschlag', 'schlage|koennten|könnten|wuerde|würde']], model: 'Ich würde einen Kompromiss vorschlagen: einen Tag Homeoffice pro Woche.' },
     { say: 'Einverstanden. Dann fassen wir zusammen.', task: 'Sum up the two measures you agreed on.', need: [['Zusammenfassung', 'also|zusammengefasst|wir haben'], ['Heizung', 'heizung'], ['Homeoffice', 'homeoffice']], model: 'Also: Wir drehen die Heizung in den Büros nachts herunter und arbeiten einen Tag pro Woche im Homeoffice.' }
+  ] },
+sc19: { level: 'B2', title: 'Einen Ablauf erklären', place: 'Büro, Einarbeitung', setting: 'Deine neue Kollegin Lena fragt, wie bei euch eine Bestellung bearbeitet wird. Du erklärst es im Passiv.',
+  you: 'Kollege / Kollegin', them: 'Lena',
+  useful: ['Zuerst wird … geprüft.', 'Danach wird … verpackt und anschließend verschickt.', 'Dann muss … weitergeleitet werden.', 'Die Anleitung ist im Ordner … gespeichert.'],
+  turns: [
+    { say: 'Kannst du mir erklären, wie hier eine Bestellung bearbeitet wird?', task: 'Say what happens first, in the passive.', need: [['Passiv', 'wird|werden'], ['zuerst', 'zuerst|als erstes|zunächst|zunaechst']], model: 'Klar. Zuerst wird die Bestellung im System geprüft.' },
+    { say: 'Und was passiert danach?', task: 'Say the goods are packed and then sent (passive).', need: [['Passiv', 'wird|werden'], ['danach', 'danach|dann|anschließend|anschliessend']], model: 'Danach wird die Ware verpackt und anschließend verschickt.' },
+    { say: 'Wer schreibt eigentlich die Rechnung?', task: 'Say the system creates the invoice automatically (passive).', need: [['Rechnung', 'rechnung'], ['automatisch', 'automatisch|vom system|von selbst']], model: 'Die Rechnung wird automatisch vom System erstellt.' },
+    { say: 'Und wenn ein Kunde etwas reklamiert?', task: 'Say what must be done (modal verb + passive).', need: [['Modalverb', 'muss|müssen|muessen|soll'], ['werden', 'werden']], model: 'Dann muss die Reklamation sofort an den Kundenservice weitergeleitet werden.' },
+    { say: 'Danke, das hilft mir sehr!', task: 'Offer more help and say where the instructions are saved (ist gespeichert).', need: [['Hilfe', 'frag|helfe|gern|melde'], ['Zustandspassiv', 'gespeichert|abgelegt']], model: 'Gern! Frag einfach, wenn du etwas brauchst. Die Anleitung ist im Ordner Prozesse gespeichert.' }
+  ] },
+sc20: { level: 'B2', title: 'Eine Sicherheitseinweisung geben', place: 'Werkshalle', setting: 'Ein neuer Praktikant beginnt heute. Du erklärst ihm die wichtigsten Sicherheitsregeln.',
+  you: 'Mitarbeiter(in)', them: 'Praktikant Jonas',
+  useful: ['… müssen immer getragen werden.', 'Die Maschinen dürfen erst nach der Schulung bedient werden.', '… sind sofort zu melden.', 'Wenn du Fragen hast, frag mich einfach.'],
+  turns: [
+    { say: 'Hallo, ich bin der neue Praktikant. Muss ich hier etwas beachten?', task: 'Say safety shoes must always be worn in the hall.', need: [['Schuhe', 'schuh'], ['Regel', 'muss|müssen|muessen|sind zu|ist zu']], model: 'Ja, in der Halle müssen immer Sicherheitsschuhe getragen werden.' },
+    { say: 'Okay. Darf ich die Maschinen schon benutzen?', task: 'Say not yet — only after the training.', need: [['noch nicht', 'nein|leider nicht|noch nicht|erst'], ['Schulung', 'schulung|einweisung|unterweisung']], model: 'Noch nicht. Die Maschinen dürfen erst nach der Schulung bedient werden.' },
+    { say: 'Und was mache ich, wenn der Alarm kommt?', task: 'Explain: leave the hall at once and go to the assembly point.', need: [['verlassen', 'verlässt|verlaesst|verlassen|raus|hinaus'], ['Sammelplatz', 'sammelplatz|parkplatz']], model: 'Dann verlässt du sofort die Halle und gehst zum Sammelplatz auf dem Parkplatz.' },
+    { say: 'Ich habe mich vorhin leicht an der Hand verletzt. Ist das wichtig?', task: 'Say even small accidents must be reported at once.', need: [['melden', 'melden|gemeldet'], ['auch kleine', 'auch kleine|jeder unfall|alle unfälle|alle unfaelle']], model: 'Ja! Auch kleine Unfälle sind sofort zu melden. Komm, wir gehen zur Betriebsärztin.' },
+    { say: 'Danke für die Erklärung!', task: 'Say you are welcome and that he can always ask.', need: [['gern', 'gern|bitte|kein problem'], ['Fragen', 'frag']], model: 'Gern geschehen. Wenn du Fragen hast, frag mich einfach.' }
+  ] },
+sc21: { level: 'B2', title: 'Eine Grafik präsentieren', place: 'Teammeeting', setting: 'Du stellst im Meeting eine Grafik zum Energieverbrauch eurer Firma von 2022 bis 2026 vor. Der Verbrauch ist um 20 Prozent gesunken.',
+  you: 'Mitarbeiter(in)', them: 'Frau Weiß, Teamleiterin',
+  useful: ['Die Grafik zeigt …', 'Der Verbrauch ist um … Prozent gesunken / gestiegen.', 'Das liegt vor allem an …', 'Ich würde empfehlen, …'],
+  turns: [
+    { say: 'Bitte stellen Sie uns kurz die Grafik zum Energieverbrauch vor.', task: 'Say what the chart shows and for which years.', need: [['zeigt', 'zeigt|stellt dar|geht um'], ['Verbrauch', 'verbrauch']], model: 'Die Grafik zeigt den Energieverbrauch unserer Firma von 2022 bis 2026.' },
+    { say: 'Und was ist die wichtigste Entwicklung?', task: 'Say consumption fell by 20 percent.', need: [['gesunken', 'gesunken|gefallen|zurückgegangen|zurueckgegangen|gesenkt|sank'], ['Prozent', 'prozent']], model: 'Der Verbrauch ist um 20 Prozent gesunken.' },
+    { say: 'Woran liegt das?', task: 'Give the reasons: new insulation and the heat pump.', need: [['Grund', 'durch|aufgrund|wegen|liegt an|weil'], ['Maßnahme', 'dämmung|daemmung|wärmepumpe|waermepumpe']], model: 'Das liegt vor allem an der neuen Dämmung. Außerdem wurde durch die Wärmepumpe viel Strom gespart.' },
+    { say: 'Gab es auch etwas, das nicht gut funktioniert hat?', task: 'Name a problem: consumption in the server room rose.', need: [['Einschränkung', 'allerdings|jedoch|aber|leider'], ['Problem', 'gestiegen|höher|hoeher|problem']], model: 'Allerdings ist der Verbrauch im Serverraum leider gestiegen.' },
+    { say: 'Was schlagen Sie für das nächste Jahr vor?', task: 'Make a recommendation with a goal (um … zu).', need: [['Empfehlung', 'empfehle|empfehlen|schlage|würde|wuerde|sollten'], ['Ziel', 'senken|sparen|reduzieren']], model: 'Ich würde empfehlen, die Server effizienter zu kühlen, um weitere Energie zu sparen.', tip: 'Presenting numbers: say the trend first, then the biggest change, then a reason, then your suggestion.' }
+  ] },
+sc22: { level: 'B2', title: 'Bei der Behörde nachfragen', place: 'Telefon, Agentur für Arbeit', setting: 'Du hast eine Weiterbildung beantragt und hast noch keine Antwort. Du rufst beim Sachbearbeiter an.',
+  you: 'Antragsteller(in)', them: 'Herr Köhler, Sachbearbeiter',
+  useful: ['Ich rufe wegen meines Antrags auf … an.', 'Mein Aktenzeichen ist …', 'Können Sie mir sagen, welcher … fehlt?', 'Reicht das?'],
+  turns: [
+    { say: 'Agentur für Arbeit, Köhler, guten Tag.', task: 'Greet him, give your name and say you are calling about your application.', need: [['Name', 'mein name|hier ist|ich heiße|ich heisse'], ['Antrag', 'antrag']], model: 'Guten Tag, mein Name ist Murugesan. Ich rufe wegen meines Antrags auf eine Weiterbildung an.' },
+    { say: 'Haben Sie ein Aktenzeichen?', task: 'Say yes and give the number.', need: [['Aktenzeichen', 'aktenzeichen|nummer'], ['Zahl', '1|2|3|4|5|6|7|8|9|0|eins|zwei|drei|vier|fünf|fuenf']], model: 'Ja, mein Aktenzeichen ist 452718.' },
+    { say: 'Einen Moment … Ihr Antrag ist eingegangen, aber es fehlt noch ein Nachweis.', task: 'Ask politely which document is missing (indirect question).', need: [['indirekte Frage', 'welch|können sie mir sagen|koennen sie mir sagen|was genau'], ['Nachweis', 'nachweis|unterlage|dokument']], model: 'Können Sie mir sagen, welcher Nachweis genau fehlt?' },
+    { say: 'Wir brauchen noch eine Bescheinigung über Ihren Sprachkurs.', task: 'Say you can send it by email this week and ask if that is enough.', need: [['schicken', 'schicke|sende|reiche|einreichen'], ['Frage', 'reicht|genügt|genuegt|ausreichend|geht das']], model: 'Die kann ich Ihnen diese Woche per E-Mail schicken. Reicht das?' },
+    { say: 'Ja, das reicht. Danach dauert die Bearbeitung etwa zwei Wochen.', task: 'Thank him and sum up the next steps.', need: [['Dank', 'dank'], ['Zusammenfassung', 'also|zwei wochen']], model: 'Vielen Dank. Also schicke ich die Bescheinigung, und dann dauert es etwa zwei Wochen.' }
   ] }
 };

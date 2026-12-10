@@ -8,12 +8,15 @@ Live: **https://kartgithub6.github.io/brezn/**
 
 | | |
 | --- | --- |
-| Days | 1–12 ready (A1, A2, first B1); 13–52 planned up to B2 and exam training |
-| Grammar | 49 lessons, 18 tests, about 590 exercises — all written for this app |
-| Vocabulary | 12 sets with a work and engineering focus; spaced-repetition flashcards |
-| Speaking | 14 role-plays: your partner speaks, you answer out loud (Chrome/Edge) or type |
-| Exam | A2, B1 and B2 sections in telc/Goethe format + links to the official free model tests |
-| Accounts | optional email login; progress syncs across devices; admin page shows the class |
+| Days | 1–12 (A1, A2, first B1) and 33–42 (B2, aimed at the Deutsch-Test für den Beruf B2); 13–32 and 43–52 planned |
+| Grammar | 69 lessons, 33 tests — all written for this app. B1/B2 explanations in English or simple German |
+| Vocabulary | 22 sets with a work and engineering focus; spaced-repetition flashcards |
+| Speaking | 25 role-plays, including all three parts of the DTB B2 oral exam |
+| Listening | exam-style tasks read aloud by the browser, transcript after you answer |
+| Exam | A2, B1 and DTB B2 sections, Sunday mock exams with a timer, links to the official free model tests |
+| Learning tools | placement test, Fehlertrainer (your mistakes come back until right twice), 19 milestones |
+| App | install on a phone's home screen; works offline |
+| Accounts | optional email login, synced progress, admin class view, error reports |
 
 ## Books
 
@@ -36,6 +39,14 @@ Login is optional. Without it, progress is saved in the browser. To enable it:
    ```
    Then **Konto → Klasse ansehen** shows everyone's progress.
 
+## Before every upload
+
+Run `python3 tools/gen-sw.py` so phones pick up the new files. It rewrites `sw.js` with a new version number.
+
+## Impressum and Datenschutz
+
+Fill in `impressum` (street, city, email) and `supabaseRegion` in `config.js` before sharing the site publicly. The pages are at `#impressum` and `#datenschutz`. They are a careful starting point, not legal advice.
+
 ## Add content
 
 - Lessons: `data/a1.js`, `data/a2.js`, `data/b1.js` · tests in the same files · exam sections: `data/exam.js`
@@ -53,4 +64,6 @@ In lesson text, `[[Strom|electricity|der Strom]]` makes a highlighted word learn
 
 ## Credits
 
-Exam formats: telc gGmbH and Goethe-Institut (their free model tests are linked in the app). Listening: DW Learn German and the VHS-Lernportal. Login: [supabase-js](https://github.com/supabase/supabase-js) (MIT, bundled in `vendor/`).
+Exam formats: telc gGmbH and Goethe-Institut (their free model tests are linked in the app). Listening links: DW Learn German and the VHS-Lernportal. Login: [supabase-js](https://github.com/supabase/supabase-js) (MIT, bundled in `vendor/`). Fonts: Atkinson Hyperlegible and Baloo 2 (SIL Open Font License, in `fonts/`).
+
+© 2026 Karthik Murugesan

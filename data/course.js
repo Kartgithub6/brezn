@@ -23,7 +23,8 @@ window.COURSE = {
     { id: 'B2', name: 'Maß', icon: '🍺', title: 'Beruf und Prüfung', blurb: 'From day 33 · B2 grammar from Die Gelbe, aimed at the Deutsch-Test für den Beruf B2. Opens when you pass the big B1 test with 60%.', final: 'b2-final',
       units: [
         { title: 'Sätze verbinden B2', lessons: ['b2-01', 'b2-02', 'b2-03', 'b2-04', 'b2-05', 'b2-06'], test: 'b2-u1' },
-        { title: 'Konjunktiv B2', lessons: ['b2-07', 'b2-08', 'b2-09', 'b2-10', 'b2-11', 'b2-12'], test: 'b2-u2' }
+        { title: 'Konjunktiv B2', lessons: ['b2-07', 'b2-08', 'b2-09', 'b2-10', 'b2-11', 'b2-12'], test: 'b2-u2' },
+        { title: 'Passiv und Nominalstil', lessons: ['b2-13', 'b2-14', 'b2-15', 'b2-16', 'b2-17', 'b2-18', 'b2-19', 'b2-20'], test: 'b2-u3' }
       ] }
   ],
   days: [
@@ -80,7 +81,19 @@ window.COURSE = {
       write: { min: 100, situation: 'Ein Kunde fragt per E-Mail, ob Sie seinen Auftrag eine Woche früher fertigstellen können. Das ist nicht möglich.', p: 'Antworten Sie höflich und machen Sie einen Gegenvorschlag (ca. 100 Wörter).', check: ['Dank für die Anfrage', 'eine freundliche Absage (leider …)', 'ein Gegenvorschlag im Konjunktiv II', 'formeller Gruß'] } },
     { n: 38, level: 'B2', title: 'Konjunktiv I: indirekte Rede', goal: 'Reporting what others said — in minutes, emails and to your boss.',
       items: ['L:b2-11', 'L:b2-12', 'T:b2-u2', 'T:b2-hoer3', 'V:v18', 'P:sc18', 'W:38'],
-      write: { min: 100, p: 'Schreiben Sie für Ihre Chefin ein kurzes Protokoll über das Telefonat mit Herrn Lang (Hören, Tag 38). Verwenden Sie die indirekte Rede. (ca. 100 Wörter)', check: ['wer, wann, worum es ging', 'drei Sätze im Konjunktiv I (er sagt, er habe …)', 'nächste Schritte: wer macht was bis wann'] } }
+      write: { min: 100, p: 'Schreiben Sie für Ihre Chefin ein kurzes Protokoll über das Telefonat mit Herrn Lang (Hören, Tag 38). Verwenden Sie die indirekte Rede. (ca. 100 Wörter)', check: ['wer, wann, worum es ging', 'drei Sätze im Konjunktiv I (er sagt, er habe …)', 'nächste Schritte: wer macht was bis wann'] } },
+    { n: 39, level: 'B2', title: 'Passiv mit Modalverben, Passiversatz', goal: 'Rules and instructions as they are written at work; explaining a process.',
+      items: ['L:b2-13', 'L:b2-14', 'V:v19', 'P:sc19', 'W:39', 'H:39'],
+      write: { min: 120, situation: 'Ab nächster Woche arbeitet eine neue Kollegin an der Kaffeemaschine im Büro — oder an einer Maschine aus deinem Beruf.', p: 'Schreiben Sie eine kurze Arbeitsanweisung (ca. 120 Wörter): Was muss gemacht werden, was darf nicht gemacht werden?', check: ['mindestens drei Sätze im Passiv mit Modalverb (muss … werden)', 'einmal sich lassen oder sein + zu', 'eine klare Reihenfolge: zuerst, danach, zum Schluss'] } },
+    { n: 40, level: 'B2', title: 'Zustandspassiv; Passiv im Perfekt', goal: 'Process or result? A safety briefing to listen to and one to give.',
+      items: ['L:b2-15', 'L:b2-16', 'T:b2-hoer4', 'V:v20', 'P:sc20', 'W:40'],
+      write: { min: 120, situation: 'In Ihrer Abteilung ist gestern die Klimaanlage ausgefallen. Inzwischen ist sie repariert.', p: 'Schreiben Sie einen kurzen Bericht an Ihre Chefin (ca. 120 Wörter): Was ist passiert, was ist gemacht worden, was ist jetzt der Stand?', check: ['zwei Sätze im Perfekt Passiv (ist … worden)', 'ein Satz im Zustandspassiv (ist repariert)', 'von oder durch für den Verursacher', 'ein Vorschlag, wie man das in Zukunft vermeidet'] } },
+    { n: 41, level: 'B2', title: 'Partizipialattribute', goal: 'Reading and building long noun phrases; presenting a chart.',
+      items: ['L:b2-17', 'L:b2-18', 'V:v21', 'P:sc21', 'W:41', 'H:41'],
+      write: { min: 120, situation: 'Eine Grafik zeigt: Der Anteil erneuerbarer Energien am Strom in Ihrem Heimatland ist in zehn Jahren von 10 auf 25 Prozent gestiegen.', p: 'Beschreiben Sie die Entwicklung und sagen Sie Ihre Meinung (ca. 120 Wörter).', check: ['Die Grafik zeigt … / Der Anteil ist von … auf … gestiegen', 'zwei Partizipialattribute (die steigenden Kosten …)', 'ein Vergleich mit Deutschland', 'Ihre Meinung mit Begründung'] } },
+    { n: 42, level: 'B2', title: 'Nominalstil', goal: 'Writing like a formal letter, and understanding official language.',
+      items: ['L:b2-19', 'L:b2-20', 'T:b2-u3', 'V:v22', 'P:sc22', 'W:42'],
+      write: { min: 150, situation: 'Sie möchten eine Weiterbildung „Projektmanagement“ machen und bitten Ihren Arbeitgeber, die Kosten zu übernehmen.', p: 'Schreiben Sie einen formellen Antrag an die Personalabteilung (ca. 150 Wörter).', check: ['Betreff, formelle Anrede und Gruß', 'zwei Ausdrücke im Nominalstil (zur Verbesserung …, nach Abschluss …)', 'warum die Weiterbildung auch der Firma hilft', 'eine höfliche Bitte um Rückmeldung bis zu einem Datum'] } }
   ],
   roadmap: [
     { n: 13, level: 'B1', title: 'Konjunktiv II: Formen' }, { n: 14, level: 'B1', title: 'Konjunktiv II: Wünsche, Bedingungen, Höflichkeit' },
@@ -93,8 +106,6 @@ window.COURSE = {
     { n: 27, level: 'B1', title: 'um … zu und damit' }, { n: 28, level: 'B1', title: 'Doppelkonnektoren und je … desto' },
     { n: 29, level: 'B1', title: 'Präpositionen mit Genitiv; Zeit 2' }, { n: 30, level: 'B1', title: 'Adjektive ohne Artikel; Superlativ' },
     { n: 31, level: 'B1', title: 'Partizip I und II als Adjektiv' }, { n: 32, level: 'B1', title: 'Wiederholung B1' },
-    { n: 39, level: 'B2', title: 'Passiv mit Modalverben, Passiversatz' }, { n: 40, level: 'B2', title: 'Zustandspassiv' },
-    { n: 41, level: 'B2', title: 'Partizipialkonstruktionen' }, { n: 42, level: 'B2', title: 'Nominalstil' },
     { n: 43, level: 'B2', title: 'Funktionsverbgefüge' }, { n: 44, level: 'B2', title: 'Vermutungen: Modalverben und Futur' },
     { n: 45, level: 'B2', title: 'Relativsätze mit wessen, wer, was' }, { n: 46, level: 'B2', title: 'Präpositionen mit Genitiv' },
     { n: 47, level: 'B2', title: 'Nomen und Adjektive mit Präpositionen' }, { n: 48, level: 'B2', title: 'Großer Test B2' },
