@@ -31,6 +31,27 @@ create policy "admins see themselves" on public.admins for select to authenticat
 create policy "admins read all progress" on public.progress for select to authenticated
   using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 
+-- Error reports from the "Fehler melden" button: anyone logged in can send, only admins can read.
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) on delete set null default auth.uid(),
+  item text not null,
+  message text not null check (char_length(message) between 3 and 1000),
+  page text,
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.reports enable row level security;
+grant select, insert, update on public.reports to authenticated;
+drop policy if exists "send reports" on public.reports;
+drop policy if exists "admins read reports" on public.reports;
+drop policy if exists "admins update reports" on public.reports;
+create policy "send reports" on public.reports for insert to authenticated with check (user_id = auth.uid());
+create policy "admins read reports" on public.reports for select to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+create policy "admins update reports" on public.reports for update to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
 -- Check: one row per registered person, and who is admin.
 select u.email,
        (p.user_id is not null) as has_progress_row,

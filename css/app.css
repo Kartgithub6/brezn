@@ -1,3 +1,10 @@
+/* fonts are hosted here, not loaded from Google (data protection) — SIL Open Font License, see fonts/ */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/baloo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
 /*
 VOICE   warm and encouraging, like a Munich café table: friendly, never childish.
 IDEA    a Brotzeit: the pretzel and beer are the brand; the blue-white Bavarian diamonds frame the page.
@@ -276,3 +283,11 @@ textarea{width:100%;min-height:120px;padding:12px;border:1px solid var(--edge);b
 .transcript summary{cursor:pointer;font-weight:700;color:var(--sky)}
 .transcript p{margin:6px 0}
 .q.txt{counter-increment:none}
+.tiny{font-size:12.5px;margin:6px 0 0;line-height:1.35}
+.legal h2{font-size:19px;margin-top:20px}
+.legal p{line-height:1.55}
+.mile-strip.fehl{background:color-mix(in srgb,var(--red, #d6453d) 10%,var(--card));border-color:color-mix(in srgb,var(--red, #d6453d) 40%,transparent)}
+.newbie{background:color-mix(in srgb,var(--sky) 9%,var(--card));border-color:color-mix(in srgb,var(--sky) 35%,transparent)}
+.ptbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.ptbl th{text-align:left;font-size:13px;color:var(--soft);font-weight:700;padding:4px 6px}.ptbl td{padding:6px;border-top:1px solid var(--line)}
+.override.rep{color:var(--soft);font-size:13px;margin-top:6px}
+.repbox{margin-top:10px;display:grid;gap:8px}.repbox textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}

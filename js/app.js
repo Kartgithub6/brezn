@@ -19,8 +19,20 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 
 /* ---------- state ---------- */
-const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {} });
-const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act'];
+const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {}, mist: {} });
+/* every exercise knows where it comes from, so mistakes can be collected across lessons and tests */
+const SRC = new Map();
+for (const [id, o] of Object.entries(L).concat(Object.entries(TS))) (o.ex || []).forEach((q, i) => { if (q.t !== 'text') SRC.set(q, id + '#' + i); });
+function trackMist(k, ok) {
+  st.mist = st.mist || {};
+  const m = st.mist[k], live = m && !m.del;
+  if (!ok) st.mist[k] = { n: (live ? m.n : 0) + 1, ok: 0, t: now(), first: (live && m.first) || now() };
+  else if (live) { const c = (m.ok || 0) + 1; st.mist[k] = Object.assign({}, m, { ok: c, t: now() }, c >= 2 ? { del: true, fixed: now() } : {}); }
+}
+const liveMist = () => Object.entries(st.mist || {}).filter(([k, m]) => !m.del && srcQ(k));
+const fixedMist = () => Object.values(st.mist || {}).filter(m => m.del).length;
+function srcQ(k) { const [id, i] = k.split('#'); const o = L[id] || TS[id]; return o && o.ex && o.ex[+i] ? { id, i: +i, o, q: o.ex[+i] } : null; }
+const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act', 'mist'];
 const Sync = { sb: null, user: null, name: '', isAdmin: false, err: '', timer: null, busy: false, again: false, ready: false, recovery: false };
 const Cloud = { ref: null, timer: null, busy: false, again: false };
 const localKey = () => Sync.user ? 'brezn-u-' + Sync.user.id : 'brezn-guest';
@@ -156,7 +168,9 @@ const wMin = id => { const d = DAYS.find(x => x.n === +id); return (d && d.write
 const required = d => d.items.filter(it => !it.startsWith('H:') && !(outLevel(d.level) && /^[VWP]:/.test(it)));
 const dayDone = d => required(d).every(itemDone);
 const dayPct = d => { const r = required(d); return r.length ? Math.round(100 * r.filter(itemDone).length / r.length) : 0; };
-const levelPassed = lv => { const l = C.levels.find(x => x.id === lv); return !!(l && l.final && TS[l.final] && (best(l.final) >= PASS || outLevel(lv))); };
+const RANK = { A1: 1, A2: 2, B1: 3, B2: 4 };
+const placed = lv => { const p = st.flags.place && st.flags.place.v; return !!(p && RANK[p] >= RANK[lv]); };
+const levelPassed = lv => { if (placed(lv)) return true; const l = C.levels.find(x => x.id === lv); return !!(l && l.final && TS[l.final] && (best(l.final) >= PASS || outLevel(lv))); };
 const currentDay = () => DAYS.find(d => !dayDone(d) && !levelPassed(d.level) && !gateFor(d)) || DAYS.find(d => !dayDone(d) && !gateFor(d)) || DAYS[DAYS.length - 1];
 function streak() {
   let n = 0, d = dayNum();
@@ -212,7 +226,7 @@ function gateFor(d) {
   const i = C.levels.findIndex(l => l.id === d.level); if (i < 1) return null;
   const prev = C.levels[i - 1];
   if (!prev.final || !TS[prev.final] || d.items.includes('T:' + prev.final)) return null;
-  if (best(prev.final) >= PASS || outLevel(prev.id)) return null;
+  if (best(prev.final) >= PASS || outLevel(prev.id) || placed(prev.id)) return null;
   const at = DAYS.find(x => x.items.includes('T:' + prev.final));
   if (at && d.n < at.n) return null;
   return prev;
@@ -223,6 +237,74 @@ function vLocked(d, prev) {
     <p>Dieser Tag öffnet sich, wenn du den <b>großen Test ${lvName(prev.id)} (${prev.id})</b> mit mindestens ${PASS}% bestanden hast.</p>
     <p class="row"><a class="btn red" href="#test-${prev.final}">Zum Test ${esc(prev.id)}</a><a class="btn ghost" href="#home">Zurück</a></p></section>`;
 }
+/* ---------- Einstufungstest ---------- */
+function placeResult(idx) {
+  const per = {};
+  idx.forEach(i => { const lv = qsLv(i); if (!lv) return; per[lv] = per[lv] || { n: 0, r: 0 }; per[lv].n++; if (placeMarks[i] && placeMarks[i].ok) per[lv].r++; });
+  let got = '';
+  for (const lv of ['A1', 'A2', 'B1', 'B2']) { const p = per[lv]; if (!p || p.r / p.n < 0.6) break; got = lv; }
+  const prev = st.flags.place && st.flags.place.v;
+  const keep = prev && (!got || RANK[prev] > RANK[got]) ? prev : got;
+  if (keep) st.flags.place = { v: keep, t: now() };
+  save();
+  const nextLv = C.levels[C.levels.findIndex(l => l.id === got) + 1];
+  const start = currentDay();
+  const rows = ['A1', 'A2', 'B1', 'B2'].map(lv => { const p = per[lv] || { n: 0, r: 0 }, pc = p.n ? Math.round(100 * p.r / p.n) : 0; return `<tr><td>${lvBadge(lv)}</td><td>${p.r}/${p.n}</td><td><b>${pc}%</b> ${pc >= 60 ? '✓' : ''}</td></tr>`; }).join('');
+  return `<div class="page score cheer pass" style="margin-top:18px"><div>
+    <h3>${got ? `Dein Niveau: ${lvName(got)} (${got}) geschafft` : 'Am besten startest du bei Tag 1'}</h3>
+    <table class="ptbl"><thead><tr><th>Level</th><th>Richtig</th><th>ab 60% ✓</th></tr></thead><tbody>${rows}</tbody></table>
+    <p>${got ? (nextLv ? `Du startest mit <b>${lvName(nextLv.id)} (${nextLv.id})</b>. Alle Level darunter bleiben offen — du kannst jederzeit zurück und wiederholen.` : 'Du hast alle Level geschafft — jetzt Prüfungstraining!') : 'Kein Problem: Die ersten Tage gehen schnell, wenn du schon etwas kannst.'}${prev && keep === prev && prev !== got ? ` <span class="small muted">(Dein früheres Ergebnis ${prev} bleibt gespeichert.)</span>` : ''}</p>
+    <div class="row"><a class="btn" href="#day-${start.n}">Los geht's: Tag ${start.n}</a><a class="btn ghost" href="#home">Zur Übersicht</a></div></div></div>`;
+}
+let placeMarks = [], placeQs = [];
+const qsLv = i => placeQs[i] && placeQs[i].lv;
+
+/* ---------- Fehlertrainer ---------- */
+function vFehler() {
+  const live = liveMist();
+  const tabs = `<div class="seg" role="tablist" style="margin-bottom:14px"><button type="button" role="tab" data-ctab="review" aria-selected="false">Wiederholen</button><button type="button" role="tab" data-ctab="words" aria-selected="false">Mein Wörterbuch</button><button type="button" role="tab" data-ctab="fehler" aria-selected="true">Fehler (${live.length})</button></div>`;
+  const head = `<div class="crumbs"><a href="#home">Heute</a> · Fehlertrainer</div>${tabs}<section class="page"><div class="spread"><h1 style="margin:0">Fehlertrainer</h1><span class="badge">${live.length} offen · ${fixedMist()} geschafft</span></div>
+    <p class="muted">Jede falsche Antwort aus Lektionen und Tests landet hier. Hast du sie <b>zweimal richtig</b>, verschwindet sie. Kurz und oft ist besser als lang und selten.</p>`;
+  if (!live.length) return head + `<p class="notice">${fixedMist() ? '🎉 Keine offenen Fehler. Stark!' : 'Noch keine Fehler gesammelt. Mach eine Lektion — falsche Antworten kommen automatisch hierher.'}</p><p class="row"><a class="btn" href="#home">Zur heutigen Aufgabe</a></p></section>`;
+  return head + `<div data-ex></div></section>`;
+}
+function mountFehler() {
+  $app.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { location.hash = b.dataset.ctab === 'words' ? '#cards-words' : b.dataset.ctab === 'fehler' ? '#fehler' : '#cards'; });
+  const root = $app.querySelector('[data-ex]'); if (!root) return;
+  const pick = liveMist().sort((x, y) => (y[1].n - x[1].n) || (x[1].t - y[1].t)).slice(0, 12).map(([k]) => srcQ(k));
+  const list = [];
+  pick.forEach(p => { let j = p.i - 1; const pre = []; while (j >= 0 && p.o.ex[j].t === 'text') { pre.unshift(p.o.ex[j]); j--; } pre.forEach(t => { if (!list.includes(t)) list.push(t); }); list.push(p.q); });
+  mountExercises(root, list, '_fehler', { practice: true, trainer: true });
+}
+
+/* ---------- legal pages ---------- */
+const IMP = CFG.impressum || {};
+const impMissing = () => !(IMP.name && IMP.street && IMP.city && IMP.email);
+function vImpressum() {
+  return `<section class="page legal"><h1>Impressum</h1>
+    ${impMissing() ? `<p class="notice red small">Noch nicht vollständig: Bitte Anschrift und E-Mail in <code>config.js</code> eintragen, bevor die Seite öffentlich geteilt wird.</p>` : ''}
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>${esc(IMP.name || '—')}<br>${esc(IMP.street || 'Straße und Hausnummer fehlen')}<br>${esc(IMP.city || 'PLZ und Ort fehlen')}</p>
+    <h2>Kontakt</h2><p>E-Mail: ${IMP.email ? `<a href="mailto:${esc(IMP.email)}">${esc(IMP.email)}</a>` : 'fehlt'}</p>
+    <h2>Über dieses Angebot</h2><p>Brezn Deutsch ist ein privates, kostenloses Lernangebot ohne kommerzielle Absichten. Alle Übungen und Texte sind selbst geschrieben. Lehrbücher werden nur als Seitenverweis genannt; es werden keine Inhalte daraus wiedergegeben.</p>
+    <h2>Haftung für Inhalte</h2><p>Die Inhalte wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität kann trotzdem keine Gewähr übernommen werden. Brezn ersetzt keinen Sprachkurs und keine offizielle Prüfungsvorbereitung. Fehler können Sie über „Fehler melden“ oder per E-Mail mitteilen.</p>
+    <h2>Haftung für Links</h2><p>Für Inhalte externer Seiten (zum Beispiel Modelltests der Prüfungsanbieter) sind ausschließlich deren Betreiber verantwortlich.</p>
+    <p class="small muted">© 2026 Karthik Murugesan · <a href="#datenschutz">Datenschutzerklärung</a></p></section>`;
+}
+function vDatenschutz() {
+  const region = CFG.supabaseRegion ? ` Die Daten werden in der Region <b>${esc(CFG.supabaseRegion)}</b> gespeichert.` : '';
+  return `<section class="page legal"><h1>Datenschutzerklärung</h1>
+    <p class="small muted">Stand: Dezember 2026. Kurz gesagt: kein Tracking, keine Werbung, keine Analyse-Tools. Ohne Konto bleiben deine Daten in deinem Browser.</p>
+    <h2>1. Verantwortlich</h2><p>${esc(IMP.name || 'siehe Impressum')}${IMP.email ? `, <a href="mailto:${esc(IMP.email)}">${esc(IMP.email)}</a>` : ''}. Vollständige Angaben im <a href="#impressum">Impressum</a>.</p>
+    <h2>2. Hosting der Website</h2><p>Die Website liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse und Browserdaten, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb der Website). Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+    <h2>3. Nutzung ohne Konto</h2><p>Dein Lernfortschritt (Punkte, Karten, Notizen, Texte) wird nur im Speicher deines Browsers (localStorage) abgelegt und nicht an uns übertragen. Das ist für die Funktion der App nötig (§ 25 Abs. 2 TDDDG). Du kannst die Daten jederzeit unter Konto → „Fortschritt zurücksetzen“ oder über die Browsereinstellungen löschen.</p>
+    <h2>4. Nutzung mit Konto</h2><p>Für Anmeldung und Synchronisierung nutzen wir Supabase (Supabase Inc.).${region} Gespeichert werden: E-Mail-Adresse, Passwort (nur verschlüsselt), dein Anzeigename und dein Lernfortschritt einschließlich deiner geschriebenen Texte. Zweck ist, dass dein Fortschritt auf allen Geräten verfügbar ist; Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Der Betreiber kann Anzeigename, E-Mail-Adresse und Fortschritt sehen, um die App zu betreuen und Lerngruppen zu unterstützen. Die Daten bleiben gespeichert, bis du dein Konto löschen lässt — eine E-Mail an die Adresse im Impressum genügt.</p>
+    <h2>5. „Fehler melden“</h2><p>Wenn du einen Fehler meldest, speichern wir deine Nachricht, die betroffene Übung und — falls du angemeldet bist — dein Konto, damit wir nachfragen können.</p>
+    <h2>6. Sprechen und Vorlesen</h2><p>Die Spracherkennung ist eine Funktion deines Browsers. Chrome schickt deine Aufnahme dafür an Google, Edge an Microsoft — nur solange du das Mikrofon eingeschaltet hast. Wenn du das nicht möchtest, tipp deine Antworten einfach. Auch das Vorlesen (Hören-Aufgaben) nutzt die Stimmen deines Browsers oder Betriebssystems.</p>
+    <h2>7. Schriften und Dienste Dritter</h2><p>Alle Schriften werden von dieser Website geladen, nicht von Google. Es gibt keine eingebetteten Videos, keine Social-Media-Plugins und keine Cookies zu Werbe- oder Analysezwecken. Links zu anderen Seiten (zum Beispiel Modelltests) öffnen erst, wenn du sie anklickst.</p>
+    <h2>8. Deine Rechte</h2><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Unter Konto → „Exportieren“ kannst du deinen Fortschritt selbst herunterladen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Bayern beim Bayerischen Landesamt für Datenschutzaufsicht (BayLDA).</p></section>`;
+}
+
 /* ---------- milestones ---------- */
 function longestRun() {
   const ds = Object.keys(st.act).map(Number).sort((x, y) => x - y); let run = 0, top = 0, last = null;
@@ -246,9 +328,10 @@ function milestones() {
     { id: 'run7', i: '🔥', t: 'Eine Woche dran', s: 'Sieben Tage hintereinander', ok: run >= 7 },
     { id: 'cards50', i: '🃏', t: '50 Karten', s: '50 Wörter mit Karten gelernt', ok: cards >= 50 },
     { id: 'cards200', i: '📚', t: '200 Karten', s: '200 Wörter mit Karten gelernt', ok: cards >= 200 },
-    { id: 'talk10', i: '🎙️', t: '10 Gespräche', s: 'Zehn Sprechübungen bestanden', ok: talks >= 10 }
+    { id: 'talk10', i: '🎙️', t: '10 Gespräche', s: 'Zehn Sprechübungen bestanden', ok: talks >= 10 },
+    { id: 'fix25', i: '🛠️', t: 'Fehler-Profi', s: '25 Fehler im Fehlertrainer ausgebessert', ok: fixedMist() >= 25 }
   ];
-  for (const lv of C.levels) m.push({ id: 'lv-' + lv.id, i: lv.icon, t: `${lv.name} geschafft`, s: `Großer Test ${lv.id} mit 60% bestanden`, ok: !!(lv.final && (best(lv.final) >= PASS || outLevel(lv.id))), big: true });
+  for (const lv of C.levels) m.push({ id: 'lv-' + lv.id, i: lv.icon, t: `${lv.name} geschafft`, s: `Großer Test ${lv.id} mit 60% bestanden`, ok: !!((lv.final && (best(lv.final) >= PASS || outLevel(lv.id))) || placed(lv.id)), big: true });
   for (const e of (window.EXAMS || [])) m.push({ id: 'ex-' + e.level, i: '🏅', t: `Prüfungsfit ${e.level}`, s: `Alle Lese- und Sprachbausteinteile ${e.level} ab 60%`, ok: e.parts.every(id => best(id) >= PASS), big: true });
   return m;
 }
@@ -275,6 +358,7 @@ function vHome() {
   const d = currentDay(), pct = dayPct(d), due = dueCards().length;
   let h = '';
   if (Sync.ready && !Sync.user) h += `<p class="notice gold small">Mit einem Konto wird dein Fortschritt auf allen Geräten gespeichert. <a href="#login">Anmelden oder registrieren</a></p>`;
+  if (!Object.keys(st.scores).length && !(st.flags.place && st.flags.place.v)) h += `<section class="page newbie"><h2 style="margin-top:0">Neu hier? 👋</h2><p>Du kannst schon etwas Deutsch? Mach den <b>Einstufungstest</b> (etwa 20 Minuten). Danach startest du direkt auf deinem Niveau — die Level darunter bleiben offen.</p><div class="row"><a class="btn" href="#test-place">Einstufungstest starten</a><a class="btn ghost" href="#day-1">Bei Tag 1 anfangen</a></div></section>`;
   h += `<section class="page">
     <div class="hero"><div><span class="muted">${Sync.user ? 'Hallo ' + esc(Sync.name) + ', heute' : 'Heute'} dran</span><div class="big">Tag ${d.n}</div></div>${lvBadge(d.level)}</div>
     <h2 style="margin-top:10px">${esc(d.title)}</h2>
@@ -286,6 +370,7 @@ function vHome() {
       <div class="stat sky"><b>${avgScore() ? avgScore() + '%' : '–'}</b><span>Ø Punktzahl</span></div>
     </div>
     ${milestonesHtml(true)}
+    ${liveMist().length ? `<a class="mile-strip fehl" href="#fehler"><span aria-hidden="true">🎯</span><b>Fehlertrainer: ${liveMist().length} ${liveMist().length === 1 ? 'Fehler' : 'Fehler'} wiederholen</b><span aria-hidden="true">›</span></a>` : ''}
     ${itemsList(d)}
   </section>`;
   const open = DAYS.filter(x => x.n < d.n).flatMap(x => x.items.filter(it => it.startsWith('V:') && !itemDone(it)));
@@ -319,8 +404,8 @@ function pathHtml() {
       h += `<a class="stop ${cls}" href="#day-${d.n}"><span class="dot">${dayDone(d) ? '✓' : g ? '🔒' : d.n}</span><span class="lbl"><b>Tag ${d.n}: ${esc(d.title)}</b><span>${dayDone(d) ? 'erledigt' : g ? `öffnet nach dem ${g.id}-Test` : dayPct(d) + '% · ' + required(d).length + ' Aufgaben'}</span></span></a>`;
     }
     for (const r of soon) h += `<div class="stop soon"><span class="dot">${r.n}</span><span class="lbl"><b>Tag ${r.n}: ${esc(r.title)}</b><span>Inhalt folgt</span></span></div>`;
-    const won = fin && (best(lv.final) >= PASS || outLevel(lv.id));
-    h += `${fin ? `<a class="stop goal${won ? ' done' : ''}" href="#test-${lv.final}">` : '<div class="stop goal soon">'}<span class="dot">${lv.icon}</span><span class="lbl"><b>${won ? `${esc(lv.name)} geschafft!` : `Ziel: ${esc(lv.name)} (${lv.id})`}</b><span>${won ? `Großer Test ${lv.id}: ${best(lv.final)}%` : `Großer Test ${lv.id} ab ${PASS}% öffnet das nächste Level`}</span></span>${fin ? '</a>' : '</div>'}`;
+    const won = (fin && (best(lv.final) >= PASS || outLevel(lv.id))) || placed(lv.id);
+    h += `${fin ? `<a class="stop goal${won ? ' done' : ''}" href="#test-${lv.final}">` : '<div class="stop goal soon">'}<span class="dot">${lv.icon}</span><span class="lbl"><b>${won ? `${esc(lv.name)} geschafft!` : `Ziel: ${esc(lv.name)} (${lv.id})`}</b><span>${won ? (best(lv.final) >= PASS ? `Großer Test ${lv.id}: ${best(lv.final)}%` : 'per Einstufungstest') : `Großer Test ${lv.id} ab ${PASS}% öffnet das nächste Level`}</span></span>${fin ? '</a>' : '</div>'}`;
     h += '</div></section>';
   }
   return h;
@@ -361,8 +446,10 @@ function vLesson(id) {
 function vTest(id) {
   const t = TS[id]; if (!t) return vMissing();
   const isLevel = t.kind === 'level', isExam = t.kind === 'exam';
-  return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : crumbs('T:' + id, t.level)) + `<section class="page">
-    <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${lvBadge(t.level)}</div>
+  const isPlace = t.kind === 'place';
+  return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : isPlace ? '<div class="crumbs"><a href="#home">Heute</a> · Einstufung</div>' : crumbs('T:' + id, t.level)) + `<section class="page">
+    <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${isPlace ? '<span class="badge">A1 – B2</span>' : lvBadge(t.level)}</div>
+    ${isPlace && st.flags.place && st.flags.place.v ? `<p class="notice small">Dein letztes Ergebnis: <b>${lvName(st.flags.place.v)} (${st.flags.place.v})</b>. Ein schlechteres Ergebnis setzt dich nicht zurück.</p>` : ''}
     <p class="muted">${esc(t.sub || '')}</p>
     ${isLevel ? `<p class="notice">Ab <b>${PASS}%</b> öffnet sich das nächste Level. Ab <b>${OUT}%</b> gilt das ganze Level ${lvName(t.level)} als erledigt — auch Lektionen, die du noch nicht gemacht hast.</p>` : ''}
     ${t.ex.some(q => q.audio) ? `<p class="notice small">🔊 Ton an! Drück bei jedem Hörtext auf „Abspielen“. Das Transkript siehst du nach dem Abgeben.</p>` : ''}
@@ -477,6 +564,9 @@ function mountExercises(root, list, key, opts) {
   }
   function grade() {
     marked = qs.map(check);
+    if (opts.place) { placeMarks = marked; placeQs = qs; }
+    qs.forEach((q, i) => { if (q.t !== 'text' && SRC.has(q) && !opts.place) trackMist(SRC.get(q), marked[i].ok); });
+    if (opts.practice) save();
     root.classList.add('lock');
     root.querySelectorAll('input').forEach(x => x.readOnly = true);
     const sb = root.querySelector('[data-submit]'); if (sb) { sb.disabled = true; sb.textContent = 'Abgegeben'; }
@@ -494,9 +584,10 @@ function mountExercises(root, list, key, opts) {
     let fb = r.ok ? (r.note ? esc(r.note) + ' ' : 'Richtig. ') : `<b>Richtig wäre:</b> ${esc(solution(q))}. `;
     if (q.e) fb += '<br>' + hl(q.e);
     if (!r.ok && q.t === 'write') fb += `<br><button type="button" class="override" data-ov="${i}">Meine Antwort meint dasselbe — als richtig zählen</button>`;
+    if (SRC.has(q)) fb += `<br><button type="button" class="override rep" data-report="${esc(SRC.get(q))}">⚑ Fehler in dieser Aufgabe melden</button>`;
     li.querySelector('[data-fb]').innerHTML = `<div class="fb">${fb}</div>`;
     const ov = li.querySelector('[data-ov]');
-    if (ov) ov.onclick = () => { marked[i] = { ok: true }; paint(q, i); result(); };
+    if (ov) ov.onclick = () => { marked[i] = { ok: true }; if (SRC.has(q)) { const k = SRC.get(q), m = st.mist[k]; if (m && !m.del) st.mist[k] = Object.assign({}, m, { del: true, fixed: now(), t: now() }); if (opts.practice) save(); } paint(q, i); result(); };
   }
   function result() {
     const idx = scored(), n = idx.length, right = idx.filter(i => marked[i].ok).length, pct = n ? Math.round(100 * right / n) : 0;
@@ -510,16 +601,17 @@ function mountExercises(root, list, key, opts) {
     }
     const pass = pct >= PASS;
     const wrongIdx = idx.filter(i => !marked[i].ok);
+    if (opts.place) { root.querySelector('[data-result]').innerHTML = placeResult(idx); return; }
     const msg = pass && (!opts.levelOut || pct >= OUT) ? (opts.levelOut ? `Stark — Level ${opts.levelOut} ist erledigt.` : (pct === 100 ? 'Perfekt! Prost!' : 'Bestanden. Weiter so!')) :
       (opts.levelOut ? (pct >= PASS ? `Bestanden — das nächste Level ist offen! Zum Überspringen von ${opts.levelOut} bräuchtest du ${OUT}%.` : `Noch nicht ${PASS}%. Wiederhole die Fehler und versuch es nochmal — erst dann öffnet sich das nächste Level.`) : `Noch nicht geschafft — du brauchst ${PASS}%. Wiederhole zuerst deine Fehler, dann mach alles nochmal.`);
     root.querySelector('[data-result]').innerHTML = `<div class="page score cheer ${pass ? 'pass' : ''}" style="margin-top:18px">
       <div class="ring" style="--p:${pct}"><div><b>${right}/${n}</b><span>${pct}%</span></div></div>
-      <div><h3>${esc(msg)}</h3>${counts ? `<p class="small muted">Beste Punktzahl: ${st.scores[key].best}%</p>` : '<p class="small muted">Übungsrunde — zählt nicht für die Punktzahl.</p>'}
+      <div><h3>${esc(opts.trainer ? (wrongIdx.length ? 'Gut gemacht — weiter üben!' : 'Alles richtig!') : msg)}</h3>${counts ? `<p class="small muted">Beste Punktzahl: ${st.scores[key].best}%</p>` : opts.trainer ? `<p class="small muted">Noch ${liveMist().length} Fehler in deiner Liste. Jede Aufgabe verschwindet, wenn du sie zweimal richtig hast.</p>` : '<p class="small muted">Übungsrunde — zählt nicht für die Punktzahl.</p>'}
       <div class="row">${wrongIdx.length ? '<button type="button" class="btn red" data-retry-wrong>Nur Fehler wiederholen</button>' : ''}<button type="button" class="btn ${pass ? 'ghost' : ''}" data-retry>${pass ? 'Alles nochmal' : 'Nochmal versuchen'}</button>${opts.next || ''}</div></div></div>`;
     const rw = root.querySelector('[data-retry-wrong]');
     const ctx = idx => { const out = []; idx.forEach(i => { let j = i - 1; const pre = []; while (j >= 0 && qs[j].t === 'text') { pre.unshift(qs[j]); j--; } pre.forEach(p => { if (!out.includes(p)) out.push(p); }); out.push(qs[i]); }); return out; };
     if (rw) rw.onclick = () => { mountExercises(root, ctx(wrongIdx), key, Object.assign({}, opts, { practice: true })); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    root.querySelector('[data-retry]').onclick = () => { mountExercises(root, list, key, opts); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    root.querySelector('[data-retry]').onclick = () => { if (opts.trainer) { route(); scrollTo(0, 0); return; } mountExercises(root, list, key, opts); root.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   }
   root.classList.remove('lock');
   draw();
@@ -626,12 +718,12 @@ function vCards(tab) {
   const all = Object.values(st.srs || {}).filter(c => c && !c.del), learned = all.filter(c => c.iv >= 21).length;
   return `<section class="page"><h1>Karteikarten</h1>
     <p class="muted">Wie Anki: jedes Wort kommt genau dann zurück, wenn du es fast vergessen hättest. ${all.length} Karten · ${learned} sicher gelernt.</p>
-    <div class="seg" role="tablist"><button type="button" role="tab" data-ctab="review" aria-selected="${tab !== 'words'}">Wiederholen</button><button type="button" role="tab" data-ctab="words" aria-selected="${tab === 'words'}">Mein Wörterbuch</button></div>
+    <div class="seg" role="tablist"><button type="button" role="tab" data-ctab="review" aria-selected="${tab !== 'words'}">Wiederholen</button><button type="button" role="tab" data-ctab="words" aria-selected="${tab === 'words'}">Mein Wörterbuch</button><button type="button" role="tab" data-ctab="fehler" aria-selected="false">Fehler${liveMist().length ? ' (' + liveMist().length + ')' : ''}</button></div>
     <div data-cpane style="margin-top:16px"></div></section>`;
 }
 function mountCards(tab) {
   const pane = $app.querySelector('[data-cpane]');
-  $app.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { location.hash = b.dataset.ctab === 'words' ? '#cards-words' : '#cards'; });
+  $app.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { location.hash = b.dataset.ctab === 'words' ? '#cards-words' : b.dataset.ctab === 'fehler' ? '#fehler' : '#cards'; });
   if (tab === 'words') { pane.innerHTML = wordsHtml(); return; }
   let queue = dueCards().map(([k]) => k), back = false, done = 0;
   const draw = () => {
@@ -742,7 +834,7 @@ function mountSpeak(id) {
     speak(t.say);
     heard = '';
     box.innerHTML = `<div class="task"><p style="margin:0 0 8px"><b>Deine Aufgabe (${i + 1}/${s.turns.length}):</b> ${esc(t.task)}</p>
-      ${SR ? `<div class="row"><button type="button" class="mic" data-mic aria-label="Aufnahme starten">Sprich</button><div style="flex:1"><div class="heard" data-heard aria-live="polite">Tippe auf „Sprich“ und antworte laut.</div></div></div>` : ''}
+      ${SR ? `<div class="row"><button type="button" class="mic" data-mic aria-label="Aufnahme starten">Sprich</button><div style="flex:1"><div class="heard" data-heard aria-live="polite">Tippe auf „Sprich“ und antworte laut.</div><p class="tiny muted">Die Spracherkennung macht dein Browser — Chrome schickt die Aufnahme dafür an Google. <a href="#datenschutz">Mehr</a></p></div></div>` : ''}
       <div class="field" style="margin-top:10px"><label for="typed" class="small muted">${SR ? 'Oder tippen:' : 'Deine Antwort:'}</label><input id="typed" class="wline" autocomplete="off" spellcheck="false"></div>
       <div class="row"><button type="button" class="btn" data-check>Prüfen</button><button type="button" class="btn ghost small" data-slow>Langsamer anhören</button></div></div>`;
     box.querySelector('[data-slow]').onclick = () => speak(t.say, 0.75);
@@ -837,7 +929,7 @@ function vXWrite(id) {
 
 /* ---------- plan ---------- */
 function vPlan() {
-  let h = `<section class="page"><h1>Der Plan</h1><p>${esc(C.planIntro)}</p></section>` + milestonesHtml();
+  let h = `<section class="page"><h1>Der Plan</h1><p>${esc(C.planIntro)}</p><p class="small">Kannst du schon mehr? <a href="#test-place">Einstufungstest machen</a>${st.flags.place && st.flags.place.v ? ` · dein Ergebnis: <b>${lvName(st.flags.place.v)} (${st.flags.place.v})</b>` : ''}</p></section>` + milestonesHtml();
   for (const lv of C.levels) {
     h += `<section class="page"><h2>${lvBadge(lv.id)} ${esc(lv.title)}</h2><p class="muted">${esc(lv.blurb)}</p>`;
     for (const u of lv.units || []) {
@@ -866,6 +958,7 @@ function vLogin(mode) {
       ${signup ? '<div class="field"><label for="au-name">Dein Name</label><input id="au-name" autocomplete="nickname" required maxlength="40"></div>' : ''}
       <div class="field"><label for="au-mail">E-Mail</label><input id="au-mail" type="email" autocomplete="email" required></div>
       <div class="field"><label for="au-pw">Passwort${signup ? ' (mind. 8 Zeichen)' : ''}</label><input id="au-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="${signup ? 8 : 1}"></div>
+      ${signup ? '<p class="small muted">Gespeichert werden E-Mail, Name und Lernfortschritt — sonst nichts. Details in der <a href="#datenschutz">Datenschutzerklärung</a>.</p>' : ''}
       <p class="err" data-err role="alert"></p>
       <button class="btn" type="submit" style="width:100%">${signup ? 'Konto erstellen' : 'Anmelden'}</button>
     </form>
@@ -893,7 +986,8 @@ function vAccount() {
     <div class="field" style="margin-top:12px"><label for="imp">Code einfügen</label><textarea id="imp" style="min-height:80px"></textarea></div>
     <div class="row"><button type="button" class="btn small" data-import>Übernehmen</button><button type="button" class="btn ghost small" data-reset>Alles zurücksetzen</button></div>
   </section>
-  <section class="page"><h2>Quellen und Dank</h2>${C.credits}<p class="small muted" style="margin-top:14px">© 2026 Karthik Murugesan · Brezn Deutsch. Alle Rechte vorbehalten.</p></section>`;
+  ${installHtml()}
+  <section class="page"><h2>Quellen und Dank</h2>${C.credits}<p class="small muted" style="margin-top:14px">© 2026 Karthik Murugesan · Brezn Deutsch. Alle Rechte vorbehalten. · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p></section>`;
   return h;
 }
 function statsFor(state) {
@@ -909,10 +1003,12 @@ function statsFor(state) {
 function vClass() {
   if (!Sync.isAdmin) return `<section class="page"><h1>Klasse</h1><p>Nur für Admins.</p></section>`;
   return `<section class="page"><div class="spread"><h1 style="margin:0">Klasse</h1><button type="button" class="btn ghost small" data-reload-class>Aktualisieren</button></div>
-    <p class="muted small">Alle, die sich registriert haben. Sortiert nach letzter Aktivität.</p><div class="scroll" data-class><p class="muted">Lädt …</p></div></section>`;
+    <p class="muted small">Alle, die sich registriert haben. Sortiert nach letzter Aktivität.</p><div class="scroll" data-class><p class="muted">Lädt …</p></div></section>
+    <section class="page"><h2>Gemeldete Fehler</h2><div class="scroll" data-reports><p class="muted">Lädt …</p></div></section>`;
 }
 async function mountClass() {
   const box = $app.querySelector('[data-class]'); if (!box || !Sync.sb) return;
+  mountReports();
   const { data, error } = await Sync.sb.from('progress').select('user_id,email,display_name,state,updated_at').order('updated_at', { ascending: false });
   if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
   box.innerHTML = `<table class="adm"><thead><tr><th>Name</th><th>Heute bei</th><th>Tage fertig</th><th>Lektionen</th><th>Ø Punkte</th><th>Karten</th><th>Sprechen</th><th>Serie</th><th>Zuletzt</th></tr></thead><tbody>` +
@@ -930,11 +1026,14 @@ function route() {
   const lockDay = lockKey && DAYS.find(x => x.n === itemDay[lockKey]), lockBy = lockDay && gateFor(lockDay);
   if (lockBy) $app.innerHTML = vLocked(lockDay, lockBy);
   else if (h === 'home' || h === '') $app.innerHTML = vHome();
+  else if (h === 'fehler') { $app.innerHTML = vFehler(); mountFehler(); nav = 'cards'; }
+  else if (h === 'impressum') { $app.innerHTML = vImpressum(); nav = 'account'; }
+  else if (h === 'datenschutz') { $app.innerHTML = vDatenschutz(); nav = 'account'; }
   else if ((m = /^day-(\d+)$/.exec(h))) $app.innerHTML = vDay(m[1]);
   else if ((m = /^lesson-([\w-]+)$/.exec(h))) { $app.innerHTML = vLesson(m[1]); if (L[m[1]]) mountExercises($app.querySelector('[data-ex]'), L[m[1]].ex, m[1], { next: nextButton('L:' + m[1]) }); }
   else if ((m = /^test-([\w-]+)$/.exec(h))) {
     $app.innerHTML = vTest(m[1]); const t = TS[m[1]];
-    if (t) { nav = t.kind === 'exam' ? 'exam' : 'home'; mountExercises($app.querySelector('[data-ex]'), t.ex, m[1], { levelOut: t.kind === 'level' ? t.level : null, next: t.kind === 'exam' ? '<a class="btn ghost" href="#exam">Zum Prüfungstraining</a>' : (itemDay['T:' + m[1]] ? nextButton('T:' + m[1]) : '<a class="btn ghost" href="#home">Zur Übersicht</a>') }); }
+    if (t) { nav = t.kind === 'exam' ? 'exam' : 'home'; mountExercises($app.querySelector('[data-ex]'), t.ex, m[1], { place: t.kind === 'place', levelOut: t.kind === 'level' ? t.level : null, next: t.kind === 'exam' ? '<a class="btn ghost" href="#exam">Zum Prüfungstraining</a>' : (itemDay['T:' + m[1]] ? nextButton('T:' + m[1]) : '<a class="btn ghost" href="#home">Zur Übersicht</a>') }); }
   }
   else if ((m = /^vocab-([\w-]+)$/.exec(h))) { $app.innerHTML = vVocab(m[1]); if (V[m[1]]) mountVocab(m[1]); }
   else if (h === 'cards' || h === 'cards-words') { const tab = h === 'cards-words' ? 'words' : 'review'; $app.innerHTML = vCards(tab); mountCards(tab); nav = 'cards'; }
@@ -1063,6 +1162,56 @@ kbd.addEventListener('click', e => {
   f.value = f.value.slice(0, s) + b.dataset.ch + f.value.slice(en); f.selectionStart = f.selectionEnd = s + 1; f.focus();
   f.dispatchEvent(new Event('input', { bubbles: true }));
 });
+
+/* ---------- install as an app (PWA) ---------- */
+var installEvt = null;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (/^#(account|about)$/.test(location.hash)) route(); });
+function isStandalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;}
+function installHtml() {
+  if (isStandalone()) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<section class="page"><h2>Brezn als App</h2><p class="small">Leg Brezn auf deinen Startbildschirm: Es öffnet sich wie eine App, und Lektionen funktionieren auch ohne Internet.</p>
+    ${installEvt ? '<button type="button" class="btn" data-install>App installieren</button>' : ios ? '<p class="small"><b>iPhone / iPad:</b> In Safari unten auf <b>Teilen</b> tippen → <b>Zum Home-Bildschirm</b>.</p>' : '<p class="small"><b>Android (Chrome):</b> Menü ⋮ → <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.<br><b>Computer (Chrome / Edge):</b> Symbol rechts in der Adressleiste.</p>'}</section>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-install]') && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; route(); }); } });
+
+/* ---------- Fehler melden ---------- */
+function reportForm(btn) {
+  const item = btn.dataset.report, box = document.createElement('div');
+  box.className = 'repbox';
+  const canSend = !!(Sync.sb && Sync.user), mail = IMP.email;
+  box.innerHTML = `<label class="small" for="rep-${item}"><b>Was stimmt nicht?</b> Zum Beispiel: Eine andere Antwort ist auch richtig, Tippfehler, Erklärung unklar.</label>
+    <textarea id="rep-${item}" rows="3" maxlength="1000" placeholder="Deine Nachricht"></textarea>
+    <div class="row"><button type="button" class="btn small" data-rep-send>${canSend ? 'Senden' : mail ? 'Per E-Mail senden' : 'Senden'}</button><button type="button" class="btn ghost small" data-rep-cancel>Abbrechen</button><span class="small muted" data-rep-msg></span></div>`;
+  btn.replaceWith(box);
+  const ta = box.querySelector('textarea'), msg = box.querySelector('[data-rep-msg]'); ta.focus();
+  box.querySelector('[data-rep-cancel]').onclick = () => box.replaceWith(btn);
+  box.querySelector('[data-rep-send]').onclick = async () => {
+    const text = ta.value.trim(); if (text.length < 3) { msg.textContent = 'Bitte kurz beschreiben.'; return; }
+    if (canSend) {
+      msg.textContent = 'Wird gesendet …';
+      const { error } = await Sync.sb.from('reports').insert({ user_id: Sync.user.id, item, message: text, page: location.hash.slice(1) });
+      if (error) { msg.textContent = 'Konnte nicht gesendet werden: ' + error.message; return; }
+      box.innerHTML = '<p class="small"><b>Danke!</b> Die Meldung ist angekommen.</p>';
+    } else if (mail) {
+      location.href = `mailto:${mail}?subject=${encodeURIComponent('Brezn: Fehler in ' + item)}&body=${encodeURIComponent(text + '\n\n(Seite: ' + location.hash + ')')}`;
+      box.innerHTML = '<p class="small"><b>Danke!</b> Dein E-Mail-Programm öffnet sich.</p>';
+    } else msg.innerHTML = 'Bitte <a href="#login">melde dich an</a>, um Fehler zu melden.';
+  };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b) reportForm(b); });
+async function mountReports() {
+  const box = $app.querySelector('[data-reports]'); if (!box || !Sync.sb) return;
+  const { data, error } = await Sync.sb.from('reports').select('id,item,message,page,created_at,done,user_id').order('created_at', { ascending: false }).limit(200);
+  if (error) { box.innerHTML = `<p class="small muted">Noch keine Tabelle für Meldungen — führe <code>supabase/setup.sql</code> erneut aus. (${esc(error.message)})</p>`; return; }
+  if (!data.length) { box.innerHTML = '<p class="small muted">Noch keine Meldungen.</p>'; return; }
+  box.innerHTML = `<table class="adm"><thead><tr><th>Datum</th><th>Aufgabe</th><th>Meldung</th><th></th></tr></thead><tbody>${data.map(r => { const [id, i] = r.item.split('#'); const o = L[id] || TS[id]; const q = o && o.ex[+i];
+    return `<tr${r.done ? ' class="muted"' : ''}><td class="small">${esc(new Date(r.created_at).toLocaleDateString('de-DE'))}</td><td class="small"><a href="#${L[id] ? 'lesson' : 'test'}-${esc(id)}">${esc(o ? o.title : id)}</a> · Nr. ${+i + 1}<br><span class="muted">${esc(q ? (q.q || q.s || '').replace(/<[^>]+>/g, '').slice(0, 70) : '')}</span></td><td>${esc(r.message)}</td><td>${r.done ? '✓' : `<button type="button" class="btn ghost small" data-rep-done="${r.id}">Erledigt</button>`}</td></tr>`; }).join('')}</tbody></table>`;
+  box.querySelectorAll('[data-rep-done]').forEach(b => b.onclick = async () => { await Sync.sb.from('reports').update({ done: true }).eq('id', +b.dataset.repDone); mountReports(); });
+}
 
 window.addEventListener('hashchange', route);
 route();
