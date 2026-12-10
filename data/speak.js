@@ -246,5 +246,77 @@ sc22: { level: 'B2', title: 'Bei der Behörde nachfragen', place: 'Telefon, Agen
     { say: 'Einen Moment … Ihr Antrag ist eingegangen, aber es fehlt noch ein Nachweis.', task: 'Ask politely which document is missing (indirect question).', need: [['indirekte Frage', 'welch|können sie mir sagen|koennen sie mir sagen|was genau'], ['Nachweis', 'nachweis|unterlage|dokument']], model: 'Können Sie mir sagen, welcher Nachweis genau fehlt?' },
     { say: 'Wir brauchen noch eine Bescheinigung über Ihren Sprachkurs.', task: 'Say you can send it by email this week and ask if that is enough.', need: [['schicken', 'schicke|sende|reiche|einreichen'], ['Frage', 'reicht|genügt|genuegt|ausreichend|geht das']], model: 'Die kann ich Ihnen diese Woche per E-Mail schicken. Reicht das?' },
     { say: 'Ja, das reicht. Danach dauert die Bearbeitung etwa zwei Wochen.', task: 'Thank him and sum up the next steps.', need: [['Dank', 'dank'], ['Zusammenfassung', 'also|zwei wochen']], model: 'Vielen Dank. Also schicke ich die Bescheinigung, und dann dauert es etwa zwei Wochen.' }
+  ] },
+sc23: { level: 'B1', title: 'Meine Traumwohnung', place: 'Mittagspause', setting: 'Deine Kollegin Julia sucht eine neue Wohnung. Ihr sprecht über eure Traumwohnung.',
+  you: 'Du', them: 'Julia',
+  useful: ['Ich hätte gern …', 'Das wäre super.', 'Wenn ich mehr Geld hätte, würde ich …', 'Mein Traum wäre …'],
+  turns: [
+    { say: 'Ich suche gerade eine neue Wohnung. Wie würde deine Traumwohnung aussehen?', task: 'Say you would like a bright flat with a balcony (hätte gern).', need: [['hätte gern', 'hätte gern|haette gern|hätte ich gern|wünsche'], ['Balkon / hell', 'balkon|hell']], model: 'Ich hätte gern eine helle Wohnung mit Balkon.' },
+    { say: 'Und wo? In der Stadt oder auf dem Land?', task: 'Say where, with a reason (wäre / würde).', need: [['Ort', 'stadt|land|nähe|naehe|zentrum|see'], ['Konjunktiv II', 'wäre|waere|würde|wuerde|hätte|haette']], model: 'In der Stadt, das wäre praktisch, weil ich mit dem Rad zur Arbeit fahren könnte.' },
+    { say: 'Klingt gut. Aber die Mieten sind so hoch …', task: 'Say: if you had more money, you would buy a flat.', need: [['wenn … hätte', 'wenn ich mehr geld hätte|wenn ich mehr geld haette|wenn ich reich wäre|wenn ich reich waere'], ['würde', 'würde|wuerde']], model: 'Stimmt. Wenn ich mehr Geld hätte, würde ich eine Wohnung kaufen.' },
+    { say: 'Ich auch! Hast du einen Tipp für meine Wohnungssuche?', task: 'Give her advice (Du solltest … / An deiner Stelle würde ich …).', need: [['Rat', 'solltest|an deiner stelle|würde ich|wuerde ich']], model: 'An deiner Stelle würde ich auch in den Vororten suchen. Du solltest früh zu den Besichtigungen gehen.' }
+  ] },
+sc24: { level: 'B1', title: 'Ein Kollege ist krank', place: 'Telefon', setting: 'Dein Kollege Ben fühlt sich krank, will aber trotzdem zur Arbeit kommen. Du gibst ihm Rat.',
+  you: 'Du', them: 'Ben',
+  useful: ['Du solltest …', 'An deiner Stelle würde ich …', 'Es wäre besser, wenn …', 'Gute Besserung!'],
+  turns: [
+    { say: 'Hey, ich habe Fieber und Husten, aber ich komme trotzdem ins Büro.', task: 'Say he should stay at home (solltest).', need: [['solltest', 'solltest'], ['zu Hause', 'zu hause|daheim|im bett']], model: 'Das ist keine gute Idee. Du solltest lieber zu Hause bleiben.' },
+    { say: 'Aber wir haben morgen das wichtige Meeting …', task: 'Say it would be better if he joined online (wäre besser, wenn).', need: [['wäre besser', 'wäre besser|waere besser|wäre gut|waere gut'], ['online', 'online|video|von zu hause']], model: 'Es wäre besser, wenn du online teilnimmst.' },
+    { say: 'Okay. Muss ich zum Arzt gehen?', task: 'Advise him to go to the doctor and get a sick note.', need: [['Arzt', 'arzt|ärztin|aerztin'], ['Krankmeldung', 'krankmeldung|krankschreib|attest']], model: 'An deiner Stelle würde ich zum Arzt gehen. Dann bekommst du auch eine Krankmeldung.' },
+    { say: 'Danke dir! Du bist echt nett.', task: 'Wish him a quick recovery.', need: [['Gute Besserung', 'gute besserung|werd schnell gesund|werde schnell gesund']], model: 'Gern! Gute Besserung!' }
+  ] },
+sc25: { level: 'B1', title: 'Eine Führung durch die Firma', place: 'Werk', setting: 'Eine Besuchergruppe kommt in deine Firma. Du erklärst, was wo gemacht wird — im Passiv.',
+  you: 'Mitarbeiter(in)', them: 'Besucherin',
+  useful: ['Hier wird … hergestellt.', 'Zuerst werden die Teile geprüft.', 'Dann wird alles verpackt.', 'Die Geräte werden in ganz Europa verkauft.'],
+  turns: [
+    { say: 'Was wird hier eigentlich hergestellt?', task: 'Say what is made here (Passiv).', need: [['wird / werden', 'wird|werden'], ['hergestellt', 'hergestellt|produziert|gebaut']], model: 'Hier werden Wärmepumpen hergestellt.' },
+    { say: 'Und was passiert in dieser Halle?', task: 'Say the parts are checked first (Passiv).', need: [['werden', 'werden|wird'], ['geprüft', 'geprüft|geprueft|kontrolliert|getestet']], model: 'Hier werden zuerst alle Teile geprüft.' },
+    { say: 'Machen das Menschen oder Maschinen?', task: 'Say many steps are done by robots (von).', need: [['von', 'von '], ['Roboter', 'roboter|maschinen']], model: 'Viele Arbeitsschritte werden von Robotern gemacht.' },
+    { say: 'Und wohin gehen die fertigen Geräte?', task: 'Say they are packed and sold in Europe (Passiv).', need: [['verpackt', 'verpackt'], ['verkauft', 'verkauft|geliefert|exportiert']], model: 'Sie werden verpackt und in ganz Europa verkauft.' }
+  ] },
+sc26: { level: 'B1', title: 'Eine Erfindung vorstellen', place: 'Deutschkurs', setting: 'Im Kurs stellt jeder eine Erfindung vor. Die Lehrerin fragt dich.',
+  you: 'Kursteilnehmer(in)', them: 'Lehrerin',
+  useful: ['… wurde … erfunden.', 'Sie wurde von … entwickelt.', 'Damals …', 'Heute wird … überall benutzt.'],
+  turns: [
+    { say: 'Welche Erfindung haben Sie gewählt?', task: 'Name an invention.', need: [['Erfindung', 'computer|telefon|auto|internet|glühbirne|gluehbirne|fahrrad|motor|solar|zug']], model: 'Ich habe den Computer gewählt.' },
+    { say: 'Wann und von wem wurde er erfunden?', task: 'Say when and by whom (Passiv Präteritum).', need: [['wurde', 'wurde'], ['von', 'von ']], model: 'Der erste Computer wurde 1941 von Konrad Zuse in Berlin gebaut.' },
+    { say: 'Wie war das Leben damals ohne diese Erfindung?', task: 'Say what people did back then (damals, Präteritum).', need: [['damals', 'damals|früher|frueher'], ['Präteritum', 'musste|mussten|war|waren|gab|rechnete|rechneten']], model: 'Damals mussten die Menschen alles mit der Hand rechnen.' },
+    { say: 'Und heute?', task: 'Say it is used everywhere today (Passiv Präsens).', need: [['heute', 'heute'], ['wird benutzt', 'wird|werden']], model: 'Heute werden Computer überall benutzt, sogar im Auto.' }
+  ] },
+sc27: { level: 'B1', title: 'Wo sehen Sie sich in fünf Jahren?', place: 'Vorstellungsgespräch', setting: 'Im Vorstellungsgespräch fragt die Personalerin nach deinen Plänen.',
+  you: 'Bewerber(in)', them: 'Frau Lorenz, Personalabteilung',
+  useful: ['In fünf Jahren werde ich …', 'Ich werde wahrscheinlich …', 'Mein Ziel ist …', 'Ich möchte mich weiterbilden.'],
+  turns: [
+    { say: 'Wo sehen Sie sich in fünf Jahren?', task: 'Say what you will be doing (Futur I).', need: [['werde', 'werde'], ['Beruf', 'ingenieur|projekt|team|leiter|stelle|firma']], model: 'In fünf Jahren werde ich als Ingenieur eigene Projekte leiten.' },
+    { say: 'Und wie wollen Sie das erreichen?', task: 'Say you will do further training.', need: [['weiterbilden', 'weiterbild|fortbild|kurs|lernen'], ['werde / möchte', 'werde|moechte|möchte|will']], model: 'Ich werde mich regelmäßig weiterbilden und mein Deutsch auf C1 verbessern.' },
+    { say: 'Werden Sie in München bleiben?', task: 'Say probably yes (wahrscheinlich) and why.', need: [['wahrscheinlich', 'wahrscheinlich|bestimmt|sicher|wohl'], ['Grund', 'weil|denn|da ']], model: 'Ja, wahrscheinlich, weil mir die Stadt sehr gut gefällt.' },
+    { say: 'Was wird Ihrer Meinung nach in der Energiebranche wichtig?', task: 'Make a prediction (wird …).', need: [['wird / werden', 'wird|werden'], ['Thema', 'speicher|solar|wind|wärmepumpe|waermepumpe|netz|erneuerbar|digital']], model: 'Ich glaube, Speicher und Wärmepumpen werden immer wichtiger.' }
+  ] },
+sc28: { level: 'B1', title: 'Das Auto in die Werkstatt bringen', place: 'Telefon, Autowerkstatt', setting: 'Dein Auto macht seltsame Geräusche, und die Winterreifen müssen drauf. Du rufst die Werkstatt an.',
+  you: 'Kunde / Kundin', them: 'Herr Maier, Werkstatt',
+  useful: ['Ich würde gern … reparieren lassen.', 'Können Sie auch die Reifen wechseln?', 'Wann kann ich das Auto abholen?', 'Was kostet das ungefähr?'],
+  turns: [
+    { say: 'Autohaus Maier, guten Tag!', task: 'Say you would like to have your car checked (lassen).', need: [['lassen', 'lassen|lasse'], ['Auto', 'auto|wagen']], model: 'Guten Tag, ich würde gern mein Auto überprüfen lassen. Es macht komische Geräusche.' },
+    { say: 'Okay. Sollen wir sonst noch etwas machen?', task: 'Ask them to change the winter tyres too.', need: [['Reifen', 'reifen'], ['wechseln', 'wechseln|montieren|aufziehen']], model: 'Ja, können Sie bitte auch die Winterreifen wechseln?' },
+    { say: 'Klar. Sie können das Auto morgen früh bringen.', task: 'Ask when you can pick it up.', need: [['abholen', 'abholen'], ['wann', 'wann|um wie viel uhr|bis wann']], model: 'Gut. Wann kann ich es wieder abholen?' },
+    { say: 'Morgen ab 16 Uhr. Wir rufen Sie an, wenn es teurer wird.', task: 'Ask roughly what it will cost and say thank you.', need: [['Kosten', 'kostet|kosten|preis|teuer'], ['Dank', 'dank']], model: 'Prima. Was kostet das ungefähr? Und vielen Dank!' }
+  ] },
+sc29: { level: 'B1', title: 'Das Büro neu einrichten', place: 'Büro', setting: 'Dein Team bekommt ein neues Büro. Du und deine Kollegin Mira überlegt, wohin alles kommt.',
+  you: 'Du', them: 'Mira',
+  useful: ['Wir stellen … an das Fenster.', 'Der Drucker steht dann neben …', 'Die Pflanze können wir in die Ecke stellen.', 'Das Bild hängen wir an die Wand.'],
+  turns: [
+    { say: 'Wohin stellen wir die Schreibtische?', task: 'Suggest: by the window (stellen + Akkusativ).', need: [['stellen', 'stellen|stelle'], ['ans Fenster', 'ans fenster|an das fenster|vor das fenster']], model: 'Wir stellen die Schreibtische ans Fenster, da ist es heller.' },
+    { say: 'Gute Idee. Und der Drucker?', task: 'Say where it will stand (stehen + Dativ).', need: [['steht', 'steht|stehen'], ['Ort', 'neben|zwischen|in der ecke|an der tür|an der tuer|hinter']], model: 'Der Drucker steht dann neben der Tür.' },
+    { say: 'Wo sollen wir die Ordner hinlegen?', task: 'Suggest putting them in the shelf (stellen / legen + Akkusativ).', need: [['stellen/legen', 'stellen|legen'], ['Regal', 'regal|schrank|schublade']], model: 'Die Ordner stellen wir ins Regal.' },
+    { say: 'Und das Bild vom Betriebsausflug?', task: 'Say you hang it on the wall.', need: [['hängen', 'hängen|haengen|hänge|haenge'], ['an die Wand', 'an die wand']], model: 'Das hängen wir an die Wand über dem Sofa.' }
+  ] },
+sc30: { level: 'B1', title: 'Zug fällt aus', place: 'Hauptbahnhof, Info-Schalter', setting: 'Dein Zug nach Stuttgart fällt aus. Du fragst am Info-Schalter nach.',
+  you: 'Fahrgast', them: 'Mitarbeiterin der Bahn',
+  useful: ['Wegen des Streiks …', 'Gibt es eine Ersatzverbindung?', 'Gilt meine Fahrkarte auch für …?', 'Bekomme ich einen Teil des Geldes zurück?'],
+  turns: [
+    { say: 'Guten Tag, wie kann ich Ihnen helfen?', task: 'Say your train to Stuttgart was cancelled.', need: [['Zug', 'zug'], ['fällt aus', 'fällt aus|faellt aus|ausgefallen|gestrichen']], model: 'Guten Tag, mein Zug nach Stuttgart ist ausgefallen.' },
+    { say: 'Ja, leider. Wegen des Unwetters fallen heute viele Züge aus.', task: 'Ask if there is another connection.', need: [['Verbindung', 'verbindung|zug|bus'], ['Frage', 'gibt es|wann|kann ich']], model: 'Gibt es eine Ersatzverbindung?' },
+    { say: 'Sie können um 14:20 Uhr über Augsburg fahren.', task: 'Ask if your ticket is valid for that train.', need: [['Fahrkarte', 'fahrkarte|ticket'], ['gilt', 'gilt|gültig|gueltig']], model: 'Gilt meine Fahrkarte auch für diesen Zug?' },
+    { say: 'Ja, die gilt. Sie kommen etwa eine Stunde später an.', task: 'Ask if you get part of the price back (Genitiv: ein Teil des …).', need: [['zurück', 'zurück|zurueck|erstattet|erstattung'], ['Genitiv', 'des fahrpreises|des preises|des geldes|des tickets']], model: 'Bekomme ich einen Teil des Fahrpreises zurück?' }
   ] }
 };

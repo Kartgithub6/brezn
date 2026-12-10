@@ -127,4 +127,44 @@
   de('b2-20', `<p>Berichte, Briefe und Prüfungstexte mögen den <b>Nominalstil</b>: Eine Präposition + Nomen ersetzt einen ganzen Nebensatz.</p>
   ${T(['Verbalstil|Nominalstil', 'wenn / als man prüft|<b>bei</b> der Prüfung', 'nachdem man repariert hat|<b>nach</b> der Reparatur', 'bevor das Meeting beginnt|<b>vor</b> Beginn des Meetings', 'weil es regnet|<b>wegen</b> des Regens', 'obwohl es Probleme gab|<b>trotz</b> der Probleme', 'um Kosten zu senken|<b>zur</b> Senkung der Kosten', 'indem man automatisiert|<b>durch</b> Automatisierung'])}
   <div class="rule">Beim Lesen: Mach aus dem Nomen wieder ein Verb, dann verstehst du den Satz. Beim Schreiben: ein oder zwei Nominal-Ausdrücke pro Absatz — zu viele machen den Text schwer lesbar.</div>`);
+  de('b1-06', `<p>Mit dem Konjunktiv II sprichst du über Dinge, die <b>nicht real</b> sind: Wünsche, Ideen, höfliche Bitten. Die meisten Verben benutzen <b>würde + Infinitiv</b>. Ein paar sehr häufige Verben haben eine eigene kurze Form.</p>
+  ${T(['|sein|haben|können|alle anderen', 'ich|wäre|hätte|könnte|würde gehen', 'du|wär(e)st|hättest|könntest|würdest gehen', 'er/sie/es|wäre|hätte|könnte|würde gehen', 'wir|wären|hätten|könnten|würden gehen', 'ihr|wär(e)t|hättet|könntet|würdet gehen', 'sie/Sie|wären|hätten|könnten|würden gehen'])}
+  <div class="rule">Konjunktiv II = Präteritum + <b>Umlaut</b>: war → w<b>ä</b>re, hatte → h<b>ä</b>tte, konnte → k<b>ö</b>nnte, musste → m<b>ü</b>sste, durfte → d<b>ü</b>rfte, wusste → w<b>ü</b>sste.<br><b>sollte</b> und <b>wollte</b> haben keinen Umlaut.</div>
+  <p>Auch häufig: <i>käme, ginge, gäbe, bräuchte</i>. Bei allen anderen Verben ist <b>würde + Infinitiv</b> immer richtig.</p>
+  <p class="ex">Ich hätte gern einen Kaffee. Das wäre super! Könnten Sie mir kurz [[helfen|to help|helfen + Dat]]?</p>`);
+
+  de('b1-07', `${T(['Gebrauch|Deutsch', 'Wunsch|Ich <b>hätte</b> gern … · Ich <b>wäre</b> gern … · Wenn ich doch … <b>hätte</b>!', 'irreale Bedingung|Wenn ich Zeit <b>hätte</b>, <b>würde</b> ich kommen.', 'Rat|Du <b>solltest</b> … · An deiner Stelle <b>würde</b> ich …', 'höfliche Bitte|<b>Könnten</b> Sie …? · <b>Würden</b> Sie …?'])}
+  <div class="rule">Irreale Bedingung: beide Teile im Konjunktiv II. Im wenn-Satz steht das Verb am Ende; steht der wenn-Satz vorne, beginnt der Hauptsatz mit dem Verb:<br><span class="ex">Wenn ich reich <b>wäre</b>, <b>würde</b> ich ein Haus am See kaufen.</span></div>
+  <p class="ex">Wenn die [[Miete|rent|die Miete]] nicht so hoch wäre, würde ich in der Stadt wohnen.</p>`);
+
+  de('b1-08', `<p>Das Passiv stellt die <b>Handlung</b> in die Mitte. Wer es macht, ist oft unbekannt oder unwichtig: <b>werden + Partizip II</b>.</p>
+  ${T(['Aktiv|Passiv', 'Der Techniker <b>repariert</b> die Heizung.|Die Heizung <b>wird</b> (vom Techniker) <b>repariert</b>.', 'Man <b>produziert</b> hier Solarmodule.|Hier <b>werden</b> Solarmodule <b>produziert</b>.'])}
+  <p>werden: ich werde · du wirst · er/sie/es <b>wird</b> · wir werden · ihr werdet · sie/Sie <b>werden</b>.</p>
+  <div class="rule">Das Akkusativ-Objekt im Aktiv wird im Passiv zum <b>Subjekt</b> (Nominativ). Die Person, die es macht, kann man mit <b>von + Dativ</b> nennen.</div>
+  <p class="ex">In unserer Firma werden [[Wechselrichter|inverters|der Wechselrichter]] getestet.</p>`);
+
+  de('b1-09', `${T(['Form|Beispiel', 'Präteritum|Die Brücke <b>wurde</b> 1990 <b>gebaut</b>.', 'Perfekt|Die Brücke <b>ist</b> 1990 <b>gebaut worden</b>.', 'mit Modalverb|Die Brücke <b>muss</b> repariert <b>werden</b>.'])}
+  <div class="rule">In Texten über Geschichte und in Berichten ist das <b>Präteritum</b> im Passiv (wurde) am häufigsten. Im Perfekt heißt es <b>worden</b> — nie geworden.</div>
+  <p class="ex">Das Telefon wurde 1876 [[erfunden|invented|erfinden]]. Die Rechnung muss bis Freitag bezahlt werden.</p>`);
+
+  de('b1-10', `${T(['Funktion|Beispiel', '<b>werden</b> als Vollverb|Ich <b>werde</b> Ingenieur. Es <b>wird</b> kalt.', '<b>Futur I</b>: Plan, Versprechen, Vorhersage|Ich <b>werde</b> dich morgen <b>anrufen</b>.', '<b>Vermutung</b> (+ wohl)|Er <b>wird</b> wohl krank <b>sein</b>.', '<b>Passiv</b>|Das Auto <b>wird</b> repariert.'])}
+  <div class="rule">Für Pläne benutzen Deutsche meistens das <b>Präsens</b> + ein Zeitwort: <i>Morgen fahre ich nach Berlin.</i> Futur I klingt eher wie ein Versprechen, eine Vorhersage oder eine Vermutung.</div>
+  <p class="ex">Keine Sorge, ich werde pünktlich sein. — Sie wird wohl im [[Stau|traffic jam|der Stau]] stehen.</p>`);
+
+  de('b1-11', `${T(['Bedeutung|Beispiel', 'jemand anderes macht es|Ich <b>lasse</b> mein Auto reparieren.', 'erlauben|Meine Eltern <b>lassen</b> mich allein reisen.', 'etwas nicht mitnehmen|Ich habe mein Handy zu Hause <b>gelassen</b>.', 'Vorschlag|<b>Lass</b> uns einen Kaffee trinken!'])}
+  <p>Formen: ich lasse · du l<b>ä</b>sst · er/sie/es l<b>ä</b>sst · wir lassen · ihr lasst · sie lassen.</p>
+  <div class="rule">Perfekt mit einem zweiten Verb: zwei Infinitive, kein Partizip: <i>Ich habe mein Auto reparieren <b>lassen</b>.</i><br>Allein: <i>Ich habe das Handy zu Hause <b>gelassen</b>.</i></div>
+  <p class="ex">Wir lassen die Heizung jedes Jahr [[warten|to service|warten (eine Anlage)]].</p>`);
+
+  de('b1-12', `${T(['Präfix|Präsens|Perfekt', '<b>trennbar</b> (betont): an-, auf-, aus-, ein-, mit-, vor-, zu-, zurück-|Ich <b>rufe</b> dich <b>an</b>.|Ich habe dich an<b>ge</b>rufen.', '<b>untrennbar</b>: be-, emp-, ent-, er-, ge-, miss-, ver-, zer-|Ich <b>verstehe</b> das.|Ich habe das verstanden. (kein ge-)', '<b>beides</b>: über-, unter-, um-, durch-, wieder-|Ich <b>wiederhole</b> die Regel.|Ich habe die Regel wiederholt.'])}
+  <div class="rule">Trennbar: Präfix am Ende, <b>-ge-</b> in der Mitte des Partizips, <b>zu</b> in der Mitte des Infinitivs (an<b>zu</b>rufen). Untrennbar: nie getrennt, kein ge-.</div>
+  <p>Bei über-, unter-, wieder- entscheidet die Bedeutung: <i>übersetzen</i> (in eine andere Sprache, untrennbar) — <i>übersetzen</i> (mit dem Boot ans andere Ufer, trennbar). Im Alltag ist die untrennbare Bedeutung viel häufiger.</p>`);
+
+  de('b1-13', `${T(['Bewegung: wohin? + Akkusativ|Position: wo? + Dativ', '<b>stellen</b> – stellte – hat gestellt|<b>stehen</b> – stand – hat gestanden', '<b>legen</b> – legte – hat gelegt|<b>liegen</b> – lag – hat gelegen', '<b>setzen</b> – setzte – hat gesetzt|<b>sitzen</b> – saß – hat gesessen', '<b>hängen</b> – hängte – hat gehängt|<b>hängen</b> – hing – hat gehangen'])}
+  <div class="rule">Bewegungsverben sind <b>regelmäßig</b> und haben den <b>Akkusativ</b>: <i>Ich stelle die Flasche in <b>den</b> Kühlschrank.</i><br>Positionsverben sind <b>unregelmäßig</b> und haben den <b>Dativ</b>: <i>Die Flasche steht in <b>dem</b> (im) Kühlschrank.</i></div>
+  <p><b>stehen</b> = senkrecht (eine Flasche, eine Lampe), <b>liegen</b> = flach (ein Buch, ein Handy), <b>hängen</b> = an der Wand oder an einem Haken.</p>`);
+
+  de('b1-14', `${T(['|bestimmt|unbestimmt', 'maskulin|<b>des</b> Mann<b>es</b>|<b>eines</b> Mann<b>es</b>', 'neutral|<b>des</b> Kind<b>es</b>|<b>eines</b> Kind<b>es</b>', 'feminin|<b>der</b> Frau|<b>einer</b> Frau', 'Plural|<b>der</b> Kollegen|—'])}
+  <p>Maskuline und neutrale Nomen bekommen im Genitiv <b>-s</b> oder <b>-es</b>. Beim Sprechen sagt man oft <i>von + Dativ</i>: das Büro <b>vom</b> Chef. Beim Schreiben nimmt man den Genitiv: das Büro <b>des</b> Chefs.</p>
+  <div class="rule"><b>n-Deklination</b>: Einige maskuline Nomen bekommen in allen Fällen außer Nominativ Singular <b>-(e)n</b>: Nomen auf <b>-e</b> (der Kollege, Kunde, Junge), auf <b>-ent, -ant, -ist</b> (Student, Praktikant, Polizist) und ein paar andere (Herr, Mensch, Nachbar).<br><span class="ex">der Kollege → den Kolleg<b>en</b> → dem Kolleg<b>en</b> → des Kolleg<b>en</b></span></div>`);
 })();

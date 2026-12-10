@@ -316,7 +316,7 @@ const IMP = CFG.impressum || {};
 const impMissing = () => !(IMP.name && IMP.street && IMP.city && IMP.email);
 function vImpressum() {
   return `<section class="page legal"><h1>Impressum</h1>
-    ${impMissing() ? `<p class="notice red small">Noch nicht vollständig: Bitte Anschrift und E-Mail in <code>config.js</code> eintragen, bevor die Seite öffentlich geteilt wird.</p>` : ''}
+    ${impMissing() ? `<p class="notice red small">Noch nicht vollständig: Für ein Impressum braucht es eine vollständige Anschrift (Straße und Hausnummer). Bitte in <code>config.js</code> ergänzen, bevor die Seite öffentlich geteilt wird.</p>` : ''}
     <h2>Angaben gemäß § 5 DDG</h2>
     <p>${esc(IMP.name || '—')}<br>${esc(IMP.street || 'Straße und Hausnummer fehlen')}<br>${esc(IMP.city || 'PLZ und Ort fehlen')}</p>
     <h2>Kontakt</h2><p>E-Mail: ${IMP.email ? `<a href="mailto:${esc(IMP.email)}">${esc(IMP.email)}</a>` : 'fehlt'}</p>
@@ -326,7 +326,7 @@ function vImpressum() {
     <p class="small muted">© 2026 Karthik Murugesan · <a href="#datenschutz">Datenschutzerklärung</a></p></section>`;
 }
 function vDatenschutz() {
-  const region = CFG.supabaseRegion ? ` Die Daten werden in der Region <b>${esc(CFG.supabaseRegion)}</b> gespeichert.` : '';
+  const region = CFG.supabaseRegion ? ` Die Daten werden in der Region <b>${esc(CFG.supabaseRegion)}</b> gespeichert.${/london|eu-west-2|vereinigtes/i.test(CFG.supabaseRegion) ? ' Für das Vereinigte Königreich gilt ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO); das Datenschutzniveau ist damit dem der EU gleichgestellt.' : ''}` : '';
   return `<section class="page legal"><h1>Datenschutzerklärung</h1>
     <p class="small muted">Stand: Dezember 2026. Kurz gesagt: kein Tracking, keine Werbung, keine Analyse-Tools. Ohne Konto bleiben deine Daten in deinem Browser.</p>
     <h2>1. Verantwortlich</h2><p>${esc(IMP.name || 'siehe Impressum')}${IMP.email ? `, <a href="mailto:${esc(IMP.email)}">${esc(IMP.email)}</a>` : ''}. Vollständige Angaben im <a href="#impressum">Impressum</a>.</p>
