@@ -271,3 +271,8 @@ textarea{width:100%;min-height:120px;padding:12px;border:1px solid var(--edge);b
   .pop{bottom:84px}
   .stat span{font-size:12px}
 }
+.q.aud{background:color-mix(in srgb,var(--sky) 7%,var(--card));border-radius:14px;padding:14px 16px}
+.transcript{margin-top:10px;font-size:15px}
+.transcript summary{cursor:pointer;font-weight:700;color:var(--sky)}
+.transcript p{margin:6px 0}
+.q.txt{counter-increment:none}

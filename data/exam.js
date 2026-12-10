@@ -96,6 +96,93 @@ Wir freuen uns auf Ihren Besuch — und (10) ___ Ihre Ideen für neue Geräte!`)
     mc('(10)', ['auf', 'mit', 'an'], 0, 'Parallel to „freuen uns auf Ihren Besuch“: and (we look forward) to your ideas.')
   ] },
 
+'x-b2-lesen1': { level: 'B2', kind: 'exam', time: 15, title: 'Lesen: Informationen zum Arbeitsmarkt', sub: 'Lesen Sie die Situationen und die Anzeigen. Welche Anzeige passt? Für eine Situation gibt es keine passende Anzeige.',
+  ex: [
+    txt('Anzeigen', `<b>A</b> — Energieversorger in München sucht Ingenieur/in Netzplanung. Vollzeit, unbefristet. Mindestens drei Jahre Berufserfahrung, Deutsch auf C1-Niveau.
+
+<b>B</b> — Abendkurs „Deutsch für Ingenieurinnen und Ingenieure B2“. Online, zweimal pro Woche, 18–21 Uhr. Mit Bildungsgutschein der Arbeitsagentur kostenlos.
+
+<b>C</b> — Solar-Start-up sucht Werkstudent/in Datenanalyse, 20 Stunden pro Woche. Arbeitssprache Englisch, Python-Kenntnisse erforderlich.
+
+<b>D</b> — Elektro-Fachbetrieb sucht Servicetechniker/in für Photovoltaikanlagen. Führerschein Klasse B erforderlich, auch in Teilzeit.
+
+<b>E</b> — Jobmesse „Energie &amp; Klima“ am 14. März im MOC München. Über 60 Arbeitgeber, kostenloser Lebenslauf-Check, Eintritt frei.
+
+<b>F</b> — Beratungsstelle für ausländische Berufsabschlüsse: Wir prüfen mit Ihnen, ob und wie Ihr Abschluss in Deutschland anerkannt wird. Kostenlos, Termine online.
+
+<b>G</b> — Ingenieurbüro für Gebäudetechnik sucht Junior-Ingenieur/in Simulation (Modelica, Dymola). Berufseinsteiger willkommen, Deutsch B2. Befristet auf zwei Jahre, Übernahme möglich.
+
+<b>H</b> — Zeitarbeitsfirma sucht ab sofort Lagerhelfer/innen im Schichtdienst. Keine Vorkenntnisse nötig.`),
+    mc('1. Ein Freund hat in Indien studiert und möchte wissen, ob sein Abschluss in Deutschland gilt.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 5),
+    mc('2. Eine Bekannte hat gerade ihr Studium beendet, kennt sich mit Gebäudesimulation aus und spricht gut Deutsch.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 6, 'A needs three years of experience and C1 — G welcomes beginners with B2.'),
+    mc('3. Ein Kollege möchte abends seine Fachsprache verbessern, kann den Kurs aber nicht selbst bezahlen.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 1),
+    mc('4. Eine Studentin sucht einen Nebenjob mit Daten, spricht aber noch kaum Deutsch.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 2),
+    mc('5. Ein Freund möchte mehrere Arbeitgeber an einem Tag persönlich kennenlernen.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 4),
+    mc('6. Eine Nachbarin sucht eine feste Stelle als Projektleiterin in der Automobilindustrie.', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'keine Anzeige'], 8, 'No advert is about the car industry or project management.')
+  ] },
+
+'x-b2-lesen2': { level: 'B2', kind: 'exam', time: 15, title: 'Lesen: Ein Text aus der Arbeitswelt', sub: 'Lesen Sie den Text und lösen Sie die Aufgaben. Welche Antwort passt?',
+  ex: [
+    txt('Ein Jahr Vier-Tage-Woche — eine Bilanz', `Vor einem Jahr hat das Münchner Ingenieurbüro Lenz &amp; Partner etwas gewagt, worüber viele Firmen nur reden: Die 28 Beschäftigten arbeiten seitdem nur noch vier Tage pro Woche — bei vollem Gehalt. Die Wochenarbeitszeit wurde allerdings nicht auf vier Tage verteilt, sondern von 40 auf 36 Stunden reduziert.
+
+„Am Anfang hatte ich ehrlich gesagt Angst, dass wir unsere Projekte nicht mehr schaffen“, erzählt Geschäftsführerin Katrin Lenz. Diese Sorge war unbegründet. Kein einziges Projekt wurde zu spät abgeschlossen. Lenz erklärt das vor allem damit, dass das Team seine Abläufe verändert hat: Besprechungen dauern höchstens 30 Minuten, und am Vormittag gibt es zwei Stunden ohne E-Mails und Telefon.
+
+Nicht alles lief jedoch reibungslos. Kunden beschwerten sich in den ersten Wochen, weil sie freitags niemanden erreichten. Inzwischen gibt es deshalb einen Bereitschaftsdienst: Jede Woche ist eine andere Person freitags für dringende Anfragen erreichbar und bekommt dafür einen anderen Tag frei.
+
+Auch bei der Personalsuche hat sich etwas geändert. Früher meldeten sich auf eine Stellenanzeige im Durchschnitt fünf Personen, heute sind es mehr als zwanzig. „Wir konkurrieren mit großen Konzernen, die viel mehr zahlen können“, sagt Lenz. „Die freie Zeit ist für viele Bewerber wichtiger als ein höheres Gehalt.“
+
+Ob das Modell für jede Firma passt, bezweifelt sie trotzdem. In der Pflege oder im Handel, wo Menschen zu festen Zeiten anwesend sein müssen, sei es deutlich schwieriger umzusetzen.`),
+    mc('1. Bei Lenz & Partner arbeiten die Beschäftigten jetzt …', ['36 Stunden an vier Tagen.', '40 Stunden an vier Tagen.', '32 Stunden für weniger Geld.'], 0),
+    mc('2. Frau Lenz hatte am Anfang Angst, dass …', ['Projekte nicht rechtzeitig fertig werden.', 'die Beschäftigten weniger verdienen wollen.', 'zu viele Besprechungen stattfinden.'], 0),
+    mc('3. Warum schafft das Team seine Projekte?', ['Es hat seine Arbeitsweise verändert.', 'Es hat neue Mitarbeiter eingestellt.', 'Es arbeitet freitags von zu Hause.'], 0),
+    mc('4. Wie hat die Firma das Problem mit den Kunden gelöst?', ['Abwechselnd ist eine Person freitags erreichbar.', 'Kunden können nur noch per E-Mail anfragen.', 'Freitags arbeitet wieder das ganze Team.'], 0),
+    mc('5. Seit der Einführung …', ['bewerben sich deutlich mehr Menschen.', 'zahlt die Firma höhere Gehälter.', 'arbeitet die Firma mit großen Konzernen zusammen.'], 0),
+    mc('6. Wie sieht Frau Lenz die Zukunft des Modells?', ['Es eignet sich nicht für alle Branchen.', 'Alle Firmen sollten es einführen.', 'Sie will es wieder abschaffen.'], 0)
+  ] },
+
+'x-b2-sprach2': { level: 'B2', kind: 'exam', time: 10, title: 'Sprachbausteine: Anfrage', sub: 'Lesen Sie die E-Mail. Welches Wort passt in die Lücke?',
+  ex: [
+    txt('Anfrage zu einer Weiterbildung', `Sehr geehrte Frau Hoffmann,
+
+ich habe Ihre Anzeige für den Kurs „Projektmanagement in der Energiebranche“ gelesen und interessiere mich sehr (1) ___ diese Weiterbildung.
+
+Zurzeit arbeite ich als Ingenieur in einem kleinen Planungsbüro. (2) ___ ich schon an mehreren Projekten beteiligt war, habe ich bisher noch kein eigenes Projekt geleitet. Genau das möchte ich in Zukunft tun.
+
+Bevor ich mich anmelde, hätte ich noch einige Fragen. Zunächst möchte ich wissen, (3) ___ der Kurs auch berufsbegleitend am Abend angeboten wird. Außerdem wäre es für mich wichtig zu erfahren, (4) ___ Kosten auf mich zukommen und ob eine Förderung möglich ist.
+
+Ich wäre Ihnen sehr dankbar, (5) ___ Sie mir weitere Informationen zuschicken (6) ___.
+
+Mit freundlichen Grüßen
+Karthik Murugesan`),
+    mc('(1)', ['für', 'an', 'über'], 0),
+    mc('(2)', ['Obwohl', 'Trotzdem', 'Weil'], 0),
+    mc('(3)', ['ob', 'dass', 'wenn'], 0),
+    mc('(4)', ['welche', 'was', 'wie viel'], 0),
+    mc('(5)', ['wenn', 'dass', 'ob'], 0),
+    mc('(6)', ['könnten', 'würden', 'sollten'], 0)
+  ] },
+
+'x-b2-hoeren': { level: 'B2', kind: 'exam', time: 20, title: 'Hören: Arbeitsalltag', sub: 'Sie hören Ansagen und ein Gespräch. Im Training hören Sie alles zweimal. Ton an!',
+  ex: [
+    aud('Ansage 1: Im Betrieb', [['Durchsage', 'Achtung, eine Durchsage für alle Mitarbeitenden in Halle drei. Wegen Wartungsarbeiten an der Lüftung bleibt die Halle morgen von sieben bis zwölf Uhr geschlossen. Die Frühschicht arbeitet in dieser Zeit in Halle fünf. Bitte nehmen Sie Ihre persönliche Schutzausrüstung mit.']]),
+    mc('Was passiert morgen Vormittag?', ['Die Frühschicht arbeitet in Halle fünf.', 'Die Frühschicht fällt aus.', 'Halle fünf wird gewartet.'], 0),
+    aud('Ansage 2: Mailbox', [['Herr Roth', 'Guten Tag, hier spricht Roth von der Personalabteilung. Ihr Antrag auf Bildungsurlaub ist genehmigt. Allerdings fehlt noch die Anmeldebestätigung vom Kursanbieter. Bitte reichen Sie sie bis Ende der Woche nach, sonst können wir den Urlaub nicht eintragen.']]),
+    mc('Was muss der Mitarbeiter tun?', ['Die Anmeldebestätigung nachreichen.', 'Einen neuen Antrag stellen.', 'Herrn Roth zurückrufen.'], 0),
+    aud('Gespräch: Neue Arbeitszeiten', [
+      ['Frau Haas', 'Herr Okafor, haben Sie schon gehört? Ab Februar führen wir Gleitzeit ein.'],
+      ['Herr Okafor', 'Ja, ich habe die Mail gesehen. Wie genau funktioniert das?'],
+      ['Frau Haas', 'Es gibt eine Kernzeit von zehn bis fünfzehn Uhr. In dieser Zeit müssen alle da sein. Davor und danach können Sie selbst entscheiden.'],
+      ['Herr Okafor', 'Das ist super. Dann kann ich morgens mein Kind in die Kita bringen und muss nicht mehr so hetzen.'],
+      ['Frau Haas', 'Genau dafür ist es gedacht. Die Stunden erfassen Sie in Zukunft übrigens selbst in der neuen App.'],
+      ['Herr Okafor', 'Und was ist mit Überstunden?'],
+      ['Frau Haas', 'Bis zu zwanzig Stunden dürfen Sie sammeln und später mit Freizeit ausgleichen. Mehr nur nach Absprache mit Ihrer Teamleitung.']
+    ]),
+    mc('Wann müssen alle Mitarbeitenden anwesend sein?', ['von 10 bis 15 Uhr', 'von 8 bis 17 Uhr', 'nur am Vormittag'], 0),
+    mc('Warum freut sich Herr Okafor?', ['Er kann sein Kind morgens in Ruhe in die Kita bringen.', 'Er kann früher nach Hause gehen.', 'Er bekommt mehr Geld für Überstunden.'], 0),
+    mc('Wie werden die Arbeitsstunden erfasst?', ['Die Mitarbeitenden tragen sie selbst in einer App ein.', 'Die Teamleitung schreibt sie auf.', 'Mit einer Stempelkarte am Eingang.'], 0),
+    mc('Was gilt für Überstunden?', ['Bis zu 20 Stunden können mit Freizeit ausgeglichen werden.', 'Überstunden werden immer bezahlt.', 'Überstunden sind nicht erlaubt.'], 0)
+  ] },
+
 'x-b2-sprach': { level: 'B2', kind: 'exam', time: 15, title: 'Sprachbausteine B2', sub: 'Lesen Sie die E-Mail. Welches Wort passt in die Lücke? Formeller Stil wie in einer B2-Prüfung für den Beruf.',
   ex: [
     txt('Beschwerde über eine Fortbildung', `Sehr geehrte Damen und Herren,
@@ -140,10 +227,11 @@ window.EXAMS = [
       p: 'Antworten Sie Ihrem Freund (ca. 80 Wörter). Schreiben Sie etwas zu allen vier Punkten. Denken Sie an Anrede und Gruß.',
       points: ['Wohnungssuche in München', 'Arbeit finden: was ist wichtig?', 'Deutsch lernen: Ihre Tipps', 'Einladung: er kann zuerst bei Ihnen wohnen'] },
     speak: 'sx-b1' },
-  { level: 'B2', title: 'B2 für den Beruf', sub: 'Formeller Stil wie in B2-Prüfungen für den Beruf. Weitere B2-Teile folgen mit den B2-Tagen.',
-    parts: ['x-b2-sprach'],
+  { level: 'B2', title: 'DTB B2: Deutsch-Test für den Beruf', sub: 'Aufbau wie im Deutsch-Test für den Beruf B2, der Abschlussprüfung im Berufssprachkurs: Lesen, Sprachbausteine, Hören, Schreiben, Sprechen. Eigene Aufgaben, keine echten Prüfungsaufgaben.',
+    parts: ['x-b2-lesen1', 'x-b2-lesen2', 'x-b2-sprach', 'x-b2-sprach2', 'x-b2-hoeren'],
     write: { id: 'xb2', title: 'Schreiben: Beschwerde-E-Mail', min: 150, time: 30,
       situation: 'Sie haben im Internet einen Laptop für die Arbeit bestellt. Er kam zwei Wochen zu spät und das Display hat einen Fehler. Der Kundenservice antwortet nicht.',
       p: 'Schreiben Sie eine formelle Beschwerde an den Online-Shop (ca. 150 Wörter).',
-      points: ['Beschreiben Sie das Problem genau (Datum, Bestellung, Fehler).', 'Erklären Sie, welche Folgen das für Ihre Arbeit hat.', 'Formulieren Sie eine klare Forderung (Austausch, Rückerstattung, Frist).', 'Verwenden Sie formelle Wendungen: Sehr geehrte …, Ich wäre Ihnen dankbar, wenn …, Mit freundlichen Grüßen.'] } }
+      points: ['Beschreiben Sie das Problem genau (Datum, Bestellung, Fehler).', 'Erklären Sie, welche Folgen das für Ihre Arbeit hat.', 'Formulieren Sie eine klare Forderung (Austausch, Rückerstattung, Frist).', 'Verwenden Sie formelle Wendungen: Anrede, Gruß, Konjunktiv II für Bitten.'] },
+    speak: 'sx-b2' }
 ];

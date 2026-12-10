@@ -22,3 +22,5 @@ window.ord = function (s, e, alts) { return { t: 'order', s: s, e: e, alts: alts
 window.wr = function (q, a, e, h) { return { t: 'write', q: q, a: a.split('||'), e: e, h: h }; };
 /* txt(title, body): a reading passage shown inside a test, not scored */
 window.txt = function (title, body) { return { t: 'text', title: title, body: body }; };
+/* aud(title, [[speaker, line], …], plays, note): a listening passage read aloud by the browser; transcript after grading */
+window.aud = function (title, lines, plays, note) { return { t: 'text', title: title, audio: lines, plays: plays || 2, body: note || '' }; };

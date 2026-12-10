@@ -136,5 +136,75 @@ sc12: { level: 'B1', title: 'Small Talk vor den Feiertagen', place: 'Kaffeeküch
     { say: 'Und wann passt es am besten?', task: 'Suggest a day and say why.', need: [['Tag', 'montag|dienstag|mittwoch|donnerstag|freitag'], ['Grund', 'weil|denn|da ']], model: 'Am besten am Freitag, weil dann niemand Termine hat.' },
     { say: 'Gut. Wer kümmert sich um die Reservierung?', task: 'Offer to do it yourself.', need: [['ich', 'ich'], ['übernehmen', 'kuemmere|kümmere|uebernehme|übernehme|reserviere|mache das|rufe']], model: 'Ich kümmere mich darum und reserviere einen Tisch.' },
     { say: 'Super. Dann schreibe ich allen eine Einladung.', task: 'Agree and sum up the plan in one sentence.', need: [['Tag', 'freitag|montag|dienstag|mittwoch|donnerstag'], ['Zusammenfassung', 'also|dann|okay|gut']], model: 'Gut, also: Freitag ins Wirtshaus, ich reserviere und du schreibst die Einladung.' }
+  ] },
+sc13: { level: 'B2', title: 'Über den Beruf sprechen', place: 'Prüfungsformat DTB, Sprechen Teil 1', setting: 'Die Prüferin bittet dich, etwas über deine Ausbildung, Erfahrung und Ziele zu erzählen.',
+  you: 'Teilnehmer(in)', them: 'Prüferin',
+  useful: ['Ich habe an der … studiert / eine Ausbildung als … gemacht.', 'Ich habe … Jahre bei … gearbeitet.', 'Besonders gefällt mir, dass …', 'Mein Ziel ist …'],
+  turns: [
+    { say: 'Erzählen Sie bitte etwas über sich: Was haben Sie gelernt oder studiert?', task: 'Say what you studied and where.', need: [['studiert / Ausbildung', 'studiert|ausbildung|abschluss|master|bachelor'], ['Fach', 'energietechnik|elektrotechnik|informatik|maschinenbau|ingenieur|wirtschaft']], model: 'Ich habe an der TU München Energietechnik studiert und meinen Master gemacht.' },
+    { say: 'Welche Berufserfahrung haben Sie bisher?', task: 'Name your work experience with a time span.', need: [['Erfahrung', 'gearbeitet|erfahrung|war ich|tätig|taetig'], ['Zeit', 'jahr|monat|seit']], model: 'Ich habe drei Jahre bei einer IT-Firma in Indien gearbeitet.' },
+    { say: 'Was gefällt Ihnen an Ihrem Beruf besonders?', task: 'Say what you like and give a reason.', need: [['gefällt / mag', 'gefaellt|gefällt|mag|spannend|interessant|spass|spaß'], ['Grund', 'weil|denn|da ']], model: 'Mir gefällt besonders, dass ich komplexe Probleme löse, weil das sehr spannend ist.' },
+    { say: 'Gab es auch etwas Schwieriges in Ihrem Berufsleben?', task: 'Name a difficulty and say how you solved it (indem / trotzdem).', need: [['Schwierigkeit', 'schwierig|problem|herausforderung'], ['Lösung', 'indem|geloest|gelöst|trotzdem|obwohl']], model: 'Ja, am Anfang war die Sprache ein Problem. Ich habe es gelöst, indem ich jeden Tag Deutsch gelernt habe.' },
+    { say: 'Und was sind Ihre beruflichen Ziele für die nächsten Jahre?', task: 'Say your goal and why German matters for it.', need: [['Ziel', 'ziel|moechte|möchte|will|plane'], ['Deutsch', 'deutsch']], model: 'Mein Ziel ist eine feste Stelle in der Energiebranche. Dafür möchte ich mein Deutsch auf B2 verbessern.', tip: 'In the exam: speak for about a minute per question. Give an example every time.' }
+  ] },
+sc14: { level: 'B2', title: 'Smalltalk in der Kaffeeküche', place: 'Prüfungsformat DTB, Sprechen Teil 2', setting: 'Montagmorgen. Deine Kollegin Mia holt sich auch einen Kaffee.',
+  you: 'Kollege / Kollegin', them: 'Mia',
+  useful: ['Und du? / Und bei dir?', 'Ich finde …, weil …', 'Ich fliege über Weihnachten nach …', 'Dir auch! / Danke, gleichfalls!'],
+  turns: [
+    { say: 'Na, wie war dein Wochenende?', task: 'Say what you did (Perfekt) and ask back.', need: [['Perfekt', 'habe|bin'], ['Gegenfrage', 'und du|und dir|und bei dir|und deins|und deines']], model: 'Gut, danke! Ich bin mit Freunden am Starnberger See gewandert. Und du?' },
+    { say: 'Ich war im Kino. Sag mal, wie gefällt dir eigentlich die neue Kantine?', task: 'Give your opinion with a reason.', need: [['Meinung', 'finde|gefaellt|gefällt|meiner meinung|ich denke'], ['Grund', 'weil|denn|da |aber']], model: 'Ich finde sie ganz gut, weil es mehr vegetarische Gerichte gibt.' },
+    { say: 'Ja, aber es ist immer so voll. Gehst du eigentlich am Freitag mit zur Weihnachtsfeier?', task: 'Say yes or no and give a reason.', need: [['Antwort', 'ja|nein|leider|klar|gern'], ['Grund', 'weil|denn|da ']], model: 'Ja, klar! Ich komme gern, weil ich die Kollegen aus dem Vertrieb noch nicht kenne.' },
+    { say: 'Schön! Weißt du schon, was du über die Feiertage machst?', task: 'Say your plans for the holidays.', need: [['Plan', 'fliege|fahre|werde|besuche|reise|bleibe'], ['Zeit', 'weihnachten|feiertage|dezember|januar|woche']], model: 'Ich fliege über Weihnachten nach Schweden und besuche Freunde.' },
+    { say: 'Oh, wie toll! Dann wünsche ich dir schon mal schöne Feiertage.', task: 'Thank her and wish her the same and a good New Year.', need: [['Dank', 'dank'], ['Wunsch', 'ebenfalls|gleichfalls|dir auch|rutsch']], model: 'Danke, dir auch! Und einen guten Rutsch!' }
+  ] },
+sc15: { level: 'B2', title: 'Reklamation am Telefon', place: 'Einkauf, Telefon', setting: 'Du arbeitest im Einkauf. Eine Lieferung Sensoren ist teilweise beschädigt angekommen. Du rufst den Lieferanten an.',
+  you: 'Einkäufer(in)', them: 'Herr Sommer, Kundenservice',
+  useful: ['Ich rufe wegen … an.', 'Von den … sind … beschädigt.', 'Könnten Sie … ?', 'Bitte bestätigen Sie mir das schriftlich.'],
+  turns: [
+    { say: 'Firma Techno-Parts, Sommer am Apparat. Was kann ich für Sie tun?', task: 'Introduce yourself and say you are calling about a delivery.', need: [['Name', 'mein name|hier ist|ich bin|hier spricht'], ['Lieferung', 'lieferung|bestellung']], model: 'Guten Tag, hier ist Murugesan von der Firma Solaris. Ich rufe wegen unserer Lieferung an.' },
+    { say: 'Ja, worum geht es genau?', task: 'Explain: five of the twenty sensors arrived damaged.', need: [['beschädigt', 'beschaedigt|beschädigt|kaputt|defekt'], ['Menge', 'fuenf|fünf|5']], model: 'Von den zwanzig Sensoren sind fünf beschädigt angekommen.' },
+    { say: 'Das tut mir leid. Haben Sie Fotos von den Schäden gemacht?', task: 'Say yes, you can send the photos by email today.', need: [['Fotos', 'foto'], ['schicken', 'schicke|sende|schicken']], model: 'Ja, ich kann Ihnen die Fotos heute per E-Mail schicken.' },
+    { say: 'Gut. Wir können Ihnen Ersatz schicken, aber das dauert etwa zwei Wochen.', task: 'Say that is too long and ask politely for faster delivery.', need: [['zu lang', 'zu lang|zu spaet|zu spät'], ['höfliche Bitte', 'koennten|könnten|waere|wäre|wuerden|würden']], model: 'Das ist leider zu lang. Könnten Sie die Sensoren nicht schneller liefern?' },
+    { say: 'Ich frage im Lager nach. Eventuell geht es bis Freitag.', task: 'Thank him and ask for a written confirmation.', need: [['Dank', 'dank'], ['Bestätigung', 'bestaetig|bestätig|schriftlich']], model: 'Vielen Dank. Bitte bestätigen Sie mir den Termin schriftlich.' }
+  ] },
+sc16: { level: 'B2', title: 'Lösungswege diskutieren', place: 'Prüfungsformat DTB, Sprechen Teil 3', setting: 'Ein Angebot für einen wichtigen Kunden muss bis Freitag fertig sein, aber zwei Kollegen sind krank. Ihr sucht gemeinsam eine Lösung.',
+  you: 'Kollege / Kollegin', them: 'Max',
+  useful: ['Ich schlage vor, dass … / Wir könnten …', 'Da hast du recht, aber …', 'Das sehe ich anders, weil …', 'Also: … übernimmt …, und …'],
+  turns: [
+    { say: 'Wir haben ein Problem: Das Angebot für Firma Keller muss bis Freitag raus, aber Anna und Paul sind krank. Was machen wir?', task: 'Make a suggestion.', need: [['Vorschlag', 'schlage|vorschlag|koennten|könnten|wie waere|wie wäre']], model: 'Ich schlage vor, dass wir die Aufgaben neu verteilen.' },
+    { say: 'Hm, aber wir haben selbst schon genug zu tun.', task: 'Acknowledge his point and offer a second idea: ask for more time.', need: [['Verständnis', 'stimmt|verstehe|recht|zwar'], ['Idee', 'frist|verlaengern|verlängern|verschieben|spaeter|später']], model: 'Da hast du recht. Wir könnten den Kunden auch fragen, ob er die Frist verlängern kann.' },
+    { say: 'Das finde ich riskant. Dann denkt der Kunde vielleicht, wir sind nicht zuverlässig.', task: 'Disagree politely and give a reason.', need: [['Widerspruch', 'sehe ich anders|sehe das anders|glaube nicht|nicht unbedingt|aber|allerdings'], ['Grund', 'weil|denn|da ']], model: 'Das sehe ich anders, weil eine ehrliche Information besser ist als ein schlechtes Angebot.' },
+    { say: 'Okay. Und was wäre mit einer Kollegin aus dem anderen Team? Lisa kennt den Kunden.', task: 'Agree and add a condition with wenn.', need: [['Zustimmung', 'gute idee|einverstanden|gern|genau|ja'], ['Bedingung', 'wenn|falls']], model: 'Gute Idee! Wenn Lisa Zeit hat, kann sie die Kalkulation übernehmen.' },
+    { say: 'Gut. Wer spricht mit ihr und wer informiert die Chefin?', task: 'Agree who does what, then sum up.', need: [['ich', 'ich '], ['du', 'du ']], model: 'Ich spreche mit Lisa, und du informierst die Chefin. Also: Lisa macht die Kalkulation, und wir schicken das Angebot am Freitag.', tip: 'In the exam, always end with a short summary. It shows you reached a result together.' }
+  ] },
+sc17: { level: 'B2', title: 'Einen Konflikt ansprechen', place: 'Büro, unter vier Augen', setting: 'Dein Kollege Daniel unterbricht dich in Meetings oft. Du sprichst es freundlich an.',
+  you: 'Kollege / Kollegin', them: 'Daniel',
+  useful: ['Hättest du kurz Zeit?', 'Ich habe das Gefühl, dass …', 'Es wirkt so, als ob …', 'Wir könnten …'],
+  turns: [
+    { say: 'Hey, du wolltest mit mir sprechen?', task: 'Say yes politely and that you want to talk about the meetings.', need: [['höflich', 'haettest|hättest|kurz|moechte|möchte|wuerde|würde'], ['Meeting', 'meeting|besprechung']], model: 'Ja, hättest du kurz Zeit? Ich möchte über unsere Meetings sprechen.' },
+    { say: 'Klar. Was ist los?', task: 'Say he often interrupts you. Start with „Ich habe das Gefühl …“.', need: [['unterbrechen', 'unterbrichst|unterbrochen|unterbrechen'], ['Ich-Botschaft', 'ich habe das gefuehl|ich habe das gefühl|mich stoert|mich stört|ich finde']], model: 'Ich habe das Gefühl, dass du mich in Meetings oft unterbrichst.' },
+    { say: 'Wirklich? Das war nicht meine Absicht.', task: 'Say it sometimes seems as if your ideas were not important (als ob).', need: [['als ob', 'als ob|als waere|als wäre|als waeren|als wären'], ['Idee', 'idee|meinung|vorschlag']], model: 'Manchmal wirkt es so, als ob meine Ideen nicht wichtig wären.' },
+    { say: 'Das tut mir leid. Was können wir machen?', task: 'Suggest that you let each other finish speaking.', need: [['Vorschlag', 'koennten|könnten|schlage|wie waere|wie wäre|vielleicht'], ['ausreden', 'ausreden|zu ende']], model: 'Wir könnten uns gegenseitig ausreden lassen.' },
+    { say: 'Okay, ich achte darauf. Danke, dass du es angesprochen hast.', task: 'Thank him and say something positive about working together.', need: [['Dank', 'dank'], ['positiv', 'zusammenarbeit|gern|gut|team']], model: 'Danke für dein Verständnis. Ich arbeite gern mit dir zusammen.' }
+  ] },
+sc18: { level: 'B2', title: 'Der Chefin berichten', place: 'Büro der Chefin', setting: 'Du hast mit dem Kunden Herrn Lang telefoniert (siehe Hören, Tag 38). Jetzt berichtest du Frau Albrecht.',
+  you: 'Mitarbeiter(in)', them: 'Frau Albrecht',
+  useful: ['Er sagt, die App zeige …', 'Er habe schon …', 'Er sei am … zu Hause.', 'Er bittet darum, dass …'],
+  turns: [
+    { say: 'Und, was hat Herr Lang gesagt?', task: 'Report: the app shows no more data (Konjunktiv I).', need: [['Konjunktiv I', 'zeige|sei|habe|funktioniere'], ['App / Daten', 'app|daten']], model: 'Er sagt, die App zeige keine Daten mehr an.' },
+    { say: 'Hat er schon etwas selbst versucht?', task: 'Report that he has restarted the router twice.', need: [['habe', 'habe'], ['Router', 'router']], model: 'Er sagt, er habe den Router schon zweimal neu gestartet.' },
+    { say: 'Wann können wir einen Techniker schicken?', task: 'Report: he is at home on Friday afternoon.', need: [['Freitag', 'freitag'], ['Konjunktiv I', 'sei|koenne|könne|habe']], model: 'Er sagt, er sei am Freitagnachmittag zu Hause.' },
+    { say: 'Gut. Was ist mit den Kosten?', task: 'Say the visit is free because the system is still under warranty.', need: [['kostenlos', 'kostenlos|kostet nichts|gratis'], ['Garantie', 'garantie']], model: 'Der Besuch ist kostenlos, weil die Anlage noch Garantie hat.' },
+    { say: 'Gibt es sonst noch etwas?', task: 'Report his request: we should call him beforehand.', need: [['sollen', 'solle|sollten'], ['anrufen', 'anrufen|anruf']], model: 'Ja, er sagt, wir sollten ihn vorher anrufen.' }
+  ] },
+'sx-b2': { level: 'B2', title: 'Lösungswege diskutieren (DTB B2)', place: 'Prüfungsformat: Sprechen, Teil 3', setting: 'Ihre Firma will zehn Prozent Energie sparen. Machen Sie Vorschläge, wägen Sie ab und einigen Sie sich auf zwei Maßnahmen.',
+  you: 'Teilnehmer(in) A', them: 'Teilnehmer(in) B',
+  useful: ['Wir könnten …, weil …', 'Ein Vorteil ist …, ein Nachteil ist allerdings …', 'Ich würde einen Kompromiss vorschlagen: …', 'Also: Wir …'],
+  turns: [
+    { say: 'Die Geschäftsleitung möchte, dass wir zehn Prozent Energie sparen. Hast du eine Idee?', task: 'Make a first suggestion with a reason.', need: [['Vorschlag', 'schlage|vorschlag|koennten|könnten|wie waere|wie wäre'], ['Grund', 'weil|denn|da |dadurch|indem']], model: 'Wir könnten die Heizung in den Büros nachts herunterdrehen, weil dann niemand da ist.' },
+    { say: 'Das ist gut, aber im Labor laufen Versuche auch nachts.', task: 'Accept this and limit your idea to the offices.', need: [['Einschränkung', 'zwar|ausser|außer|nur|ausnahme'], ['Büro', 'buero|büro']], model: 'Stimmt. Dann machen wir das nur in den Büros, außer im Labor.' },
+    { say: 'Okay. Mein Vorschlag wäre, dass alle zwei Tage pro Woche im Homeoffice arbeiten.', task: 'Name one advantage and one disadvantage.', need: [['Vorteil', 'vorteil|spart|gut ist'], ['Nachteil', 'nachteil|allerdings|aber|problem']], model: 'Ein Vorteil ist, dass wir weniger Strom im Büro brauchen. Ein Nachteil ist allerdings, dass sich das Team seltener sieht.' },
+    { say: 'Was schlägst du also vor?', task: 'Suggest a compromise.', need: [['Kompromiss', 'kompromiss|einen tag|ein tag'], ['Vorschlag', 'schlage|koennten|könnten|wuerde|würde']], model: 'Ich würde einen Kompromiss vorschlagen: einen Tag Homeoffice pro Woche.' },
+    { say: 'Einverstanden. Dann fassen wir zusammen.', task: 'Sum up the two measures you agreed on.', need: [['Zusammenfassung', 'also|zusammengefasst|wir haben'], ['Heizung', 'heizung'], ['Homeoffice', 'homeoffice']], model: 'Also: Wir drehen die Heizung in den Büros nachts herunter und arbeiten einen Tag pro Woche im Homeoffice.' }
   ] }
 };

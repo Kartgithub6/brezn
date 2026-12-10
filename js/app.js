@@ -147,15 +147,17 @@ function itemDone(it) {
   if (k === 'L') return best(id) >= PASS || outLevel(levelOf(id));
   if (k === 'T') return best(id) >= PASS || (TS[id] && TS[id].kind === 'unit' && outLevel(TS[id].level));
   if (k === 'V') return best('v:' + id) >= PASS;
-  if (k === 'W') return words(st.writing[id] && st.writing[id].text) >= 30;
+  if (k === 'W') return words(st.writing[id] && st.writing[id].text) >= wMin(id);
   if (k === 'P') return best('p:' + id) >= SPEAK_PASS;
   if (k === 'H') return !!(st.flags['h:' + id] && st.flags['h:' + id].v);
   return false;
 }
+const wMin = id => { const d = DAYS.find(x => x.n === +id); return (d && d.write && d.write.min) || 30; };
 const required = d => d.items.filter(it => !it.startsWith('H:') && !(outLevel(d.level) && /^[VWP]:/.test(it)));
 const dayDone = d => required(d).every(itemDone);
 const dayPct = d => { const r = required(d); return r.length ? Math.round(100 * r.filter(itemDone).length / r.length) : 0; };
-const currentDay = () => DAYS.find(d => !dayDone(d)) || DAYS[DAYS.length - 1];
+const levelPassed = lv => { const l = C.levels.find(x => x.id === lv); return !!(l && l.final && TS[l.final] && (best(l.final) >= PASS || outLevel(lv))); };
+const currentDay = () => DAYS.find(d => !dayDone(d) && !levelPassed(d.level) && !gateFor(d)) || DAYS.find(d => !dayDone(d) && !gateFor(d)) || DAYS[DAYS.length - 1];
 function streak() {
   let n = 0, d = dayNum();
   if (!st.act[d]) d -= 1;
@@ -169,10 +171,10 @@ function avgScore() {
 function itemInfo(it) {
   const [k, id] = it.split(':');
   if (k === 'L') { const l = L[id]; return { href: '#lesson-' + id, t: l.title, s: 'Grammatik · ' + l.level + ' · ' + l.ex.length + ' Übungen', ic: 'G' }; }
-  if (k === 'T') { const t = TS[id]; return { href: '#test-' + id, t: t.title, s: (t.kind === 'level' ? 'Großer Test · ' : 'Kurztest · ') + t.ex.filter(q => q.t !== 'text').length + ' Fragen', ic: 'T' }; }
+  if (k === 'T') { const t = TS[id]; const n = t.ex.filter(q => q.t !== 'text').length; if (t.kind === 'listen') return { href: '#test-' + id, t: t.title, s: 'Hören · ' + n + ' Fragen · Ton an', ic: 'H' }; return { href: '#test-' + id, t: t.title, s: (t.kind === 'level' ? 'Großer Test · ' : 'Kurztest · ') + n + ' Fragen', ic: 'T' }; }
   if (k === 'V') { const v = V[id]; return { href: '#vocab-' + id, t: 'Wortschatz: ' + v.title, s: v.words.length + ' Wörter · Liste, Karten, Quiz', ic: 'W' }; }
   if (k === 'P') { const s = SC[id]; return { href: '#speak-' + id, t: 'Sprechen: ' + s.title, s: s.place + ' · ' + s.turns.length + ' Antworten', ic: 'S' }; }
-  if (k === 'W') return { href: '#write-' + id, t: 'Schreiben', s: 'Mindestens 30 Wörter', ic: 'Sch' };
+  if (k === 'W') return { href: '#write-' + id, t: 'Schreiben', s: 'Mindestens ' + wMin(id) + ' Wörter', ic: 'Sch' };
   if (k === 'H') return { href: '#listen-' + id, t: 'Hören (optional)', s: '15 Minuten, langsam gesprochen', ic: 'H' };
   return { href: '#home', t: it, s: '', ic: '?' };
 }
@@ -180,7 +182,7 @@ function itemScore(it) {
   const [k, id] = it.split(':');
   const key = k === 'V' ? 'v:' + id : k === 'P' ? 'p:' + id : id;
   if ((k === 'L' || k === 'T' || k === 'V' || k === 'P') && has(key)) { const b = best(key); return `<span class="sc${b < (k === 'P' ? SPEAK_PASS : PASS) ? ' low' : ''}">${b}%</span>`; }
-  if (k === 'W') { const n = words(st.writing[id] && st.writing[id].text); return n ? `<span class="sc${n < 30 ? ' low' : ''}">${n} W.</span>` : ''; }
+  if (k === 'W') { const n = words(st.writing[id] && st.writing[id].text); return n ? `<span class="sc${n < wMin(id) ? ' low' : ''}">${n} W.</span>` : ''; }
   return '';
 }
 function nextAfter(it) {
@@ -362,7 +364,8 @@ function vTest(id) {
   return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : crumbs('T:' + id, t.level)) + `<section class="page">
     <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${lvBadge(t.level)}</div>
     <p class="muted">${esc(t.sub || '')}</p>
-    ${isLevel ? `<p class="notice">Ab <b>${OUT}%</b> gilt das ganze Level ${t.level} als erledigt — auch Lektionen, die du noch nicht gemacht hast.</p>` : ''}
+    ${isLevel ? `<p class="notice">Ab <b>${PASS}%</b> öffnet sich das nächste Level. Ab <b>${OUT}%</b> gilt das ganze Level ${lvName(t.level)} als erledigt — auch Lektionen, die du noch nicht gemacht hast.</p>` : ''}
+    ${t.ex.some(q => q.audio) ? `<p class="notice small">🔊 Ton an! Drück bei jedem Hörtext auf „Abspielen“. Das Transkript siehst du nach dem Abgeben.</p>` : ''}
     ${t.time ? `<p class="notice gold small">Zeit wie in der Prüfung: etwa ${t.time} Minuten. Stell dir einen Timer.</p>` : ''}
     <div data-ex></div></section>`;
 }
@@ -409,6 +412,9 @@ function mountExercises(root, list, key, opts) {
     return s;
   }
   function qHtml(q, i) {
+    if (q.t === 'text' && q.audio) return `<li class="q txt aud">${q.title ? `<h3>${esc(q.title)}</h3>` : ''}${q.body ? `<p class="small muted">${hl(q.body)}</p>` : ''}
+      <div class="row"><button type="button" class="btn sky" data-play="${i}">▶ Abspielen</button><span class="small muted" data-plays="${i}">Du hörst den Text ${q.plays === 1 ? 'einmal' : 'zweimal'}.</span></div>
+      <details class="transcript" data-tr="${i}" hidden><summary>Transkript</summary>${q.audio.map(([w, line]) => `<p><b>${esc(w)}:</b> ${esc(line)}</p>`).join('')}</details></li>`;
     if (q.t === 'text') return `<li class="q txt">${q.title ? `<h3>${esc(q.title)}</h3>` : ''}<div class="passage">${hl(q.body)}</div></li>`;
     let body = '';
     if (q.t === 'mc') body = `<p class="qt">${hl(q.q)}</p><div class="opts" role="group">${q.o.map((o, j) => `<button type="button" class="opt" data-i="${i}" data-o="${j}" aria-pressed="false">${hl(o)}</button>`).join('')}</div>`;
@@ -438,6 +444,7 @@ function mountExercises(root, list, key, opts) {
     const el = root.querySelector('[data-left]'); if (el) el.textContent = n ? n + ' noch offen' : 'Alles beantwortet';
   }
   function bind() {
+    root.querySelectorAll('[data-play]').forEach(b => { const q = qs[+b.dataset.play]; let n = 0; b.onclick = () => { if (n >= (q.plays || 2) && !marked) return; n++; playDialog(q.audio); const left = (q.plays || 2) - n; const sp = root.querySelector(`[data-plays="${b.dataset.play}"]`); if (sp && !marked) sp.textContent = left > 0 ? `Noch ${left}× hören.` : 'Fertig gehört — jetzt beantworten.'; if (left <= 0 && !marked) b.disabled = true; }; });
     qs.forEach((q, i) => { if (q.t === 'order') drawTiles(i); });
     root.onclick = e => {
       if (marked) return;
@@ -475,6 +482,9 @@ function mountExercises(root, list, key, opts) {
     const sb = root.querySelector('[data-submit]'); if (sb) { sb.disabled = true; sb.textContent = 'Abgegeben'; }
     const lf = root.querySelector('[data-left]'); if (lf) lf.textContent = '';
     qs.forEach((q, i) => { if (q.t !== 'text') paint(q, i); });
+    root.querySelectorAll('[data-tr]').forEach(t => { t.hidden = false; });
+    root.querySelectorAll('[data-play]').forEach(b => { b.disabled = false; });
+    root.querySelectorAll('[data-plays]').forEach(sp => { sp.textContent = 'Jetzt so oft hören, wie du willst.'; });
     result();
   }
   function paint(q, i) {
@@ -682,6 +692,20 @@ try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
 function speak(text, rate) {
   try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/\+ (Akk|Dat)/g, '')); u.lang = 'de-DE'; u.rate = rate || 0.95; if (deVoice) u.voice = deVoice; speechSynthesis.speak(u); } catch (e) { }
 }
+function playDialog(lines) {
+  try {
+    if (!window.speechSynthesis) { toast('Dein Browser kann keinen Text vorlesen.'); return; }
+    speechSynthesis.cancel();
+    const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)), who = [];
+    lines.forEach(([w, line]) => {
+      let k = who.indexOf(w); if (k < 0) { who.push(w); k = who.length - 1; }
+      const u = new SpeechSynthesisUtterance(line); u.lang = 'de-DE'; u.rate = 0.95;
+      if (vs.length) u.voice = vs[k % vs.length]; else if (deVoice) u.voice = deVoice;
+      u.pitch = [1, 0.8, 1.2, 0.95][k % 4];
+      speechSynthesis.speak(u);
+    });
+  } catch (e) { }
+}
 const fold = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function judge(turn, said) {
   const s = ' ' + fold(said) + ' ';
@@ -779,7 +803,7 @@ function writeTask(key, prompt, check, min, extraTop) {
 function vWrite(n) {
   const d = DAYS.find(x => x.n === +n); if (!d) return vMissing();
   const w = d.write || {};
-  return crumbs('W:' + n, 'Schreiben') + `<section class="page"><h1>Schreiben</h1>${writeTask(String(n), w.p || 'Schreib über deinen Tag.', w.check, 30)}
+  return crumbs('W:' + n, 'Schreiben') + `<section class="page"><h1>Schreiben</h1>${writeTask(String(n), w.p || 'Schreib über deinen Tag.', w.check, w.min || 30, w.situation ? `<div class="scene">${hl(w.situation)}</div>` : '')}
     <div class="row"><button type="button" class="btn ghost" data-copy>Text kopieren</button>${nextButton('W:' + n)}</div></section>`;
 }
 function vListen(n) {

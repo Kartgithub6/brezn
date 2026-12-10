@@ -20,7 +20,11 @@ window.COURSE = {
       units: [
         { title: 'Verben 3 — Teil 1', lessons: ['b1-01', 'b1-02', 'b1-03', 'b1-04', 'b1-05'], test: 'b1-u1' }
       ] },
-    { id: 'B2', name: 'Maß', icon: '🍺', title: 'Beruf und Prüfung', blurb: 'Grammar from Die Gelbe for B2 and the exam', final: 'b2-final' }
+    { id: 'B2', name: 'Maß', icon: '🍺', title: 'Beruf und Prüfung', blurb: 'From day 33 · B2 grammar from Die Gelbe, aimed at the Deutsch-Test für den Beruf B2. Opens when you pass the big B1 test with 60%.', final: 'b2-final',
+      units: [
+        { title: 'Sätze verbinden B2', lessons: ['b2-01', 'b2-02', 'b2-03', 'b2-04', 'b2-05', 'b2-06'], test: 'b2-u1' },
+        { title: 'Konjunktiv B2', lessons: ['b2-07', 'b2-08', 'b2-09', 'b2-10', 'b2-11', 'b2-12'], test: 'b2-u2' }
+      ] }
   ],
   days: [
     { n: 1, level: 'A1', title: 'Verben im Präsens', goal: 'All present-tense verbs: regular, irregular, modal, separable, imperative.',
@@ -58,7 +62,25 @@ window.COURSE = {
       write: { p: 'Ein Problem bei der Arbeit oder im Studium: Was ist passiert, und wie habt ihr es gelöst? Erzähl im Präteritum.', check: ['fünf Verben im Präteritum (kam, ging, sagte, musste …)', 'ein Satz mit nachdem + Plusquamperfekt', 'ein Reflexivpronomen im Dativ (ich wasche mir …)'] } },
     { n: 12, level: 'B1', title: 'Verben mit Präpositionen', goal: 'The verb + preposition pairs, and darauf/worauf.',
       items: ['L:b1-04', 'L:b1-05', 'T:b1-u1', 'V:v12', 'P:sc12', 'W:12', 'H:12'],
-      write: { p: 'Worauf freust du dich, worüber ärgerst du dich, woran denkst du oft?', check: ['sich freuen auf / über', 'sich ärgern über', 'darauf, darüber, woran'] } }
+      write: { p: 'Worauf freust du dich, worüber ärgerst du dich, woran denkst du oft?', check: ['sich freuen auf / über', 'sich ärgern über', 'darauf, darüber, woran'] } },
+    { n: 33, level: 'B2', title: 'obwohl, trotzdem, auch wenn', goal: 'Contrast like a B2 speaker, and talk about your job as in DTB Sprechen Teil 1.',
+      items: ['L:b2-01', 'L:b2-02', 'V:v13', 'P:sc13', 'W:33', 'H:33'],
+      write: { min: 100, situation: 'Sie sind nächste Woche auf einer Schulung. Ihre Kollegin Frau Becker vertritt Sie.', p: 'Schreiben Sie ihr eine E-Mail (ca. 100 Wörter): Was ist zu tun, was ist dringend, wen kann sie fragen?', check: ['halbformelle Anrede und Gruß (Liebe Frau Becker, … Viele Grüße)', 'ein Satz mit obwohl oder trotzdem', 'ein Satz mit auch wenn', 'eine höfliche Bitte (Könnten Sie …?)'] } },
+    { n: 34, level: 'B2', title: 'da, zumal, sodass', goal: 'Reasons and results in five ways; small talk as in DTB Sprechen Teil 2; voicemails.',
+      items: ['L:b2-03', 'L:b2-04', 'T:b2-hoer1', 'V:v14', 'P:sc14', 'W:34'],
+      write: { min: 120, situation: 'In einem Forum diskutieren Leute: „Homeoffice — Fluch oder Segen?“', p: 'Schreiben Sie Ihre Meinung (ca. 120 Wörter).', check: ['zwei Gründe mit da, denn oder nämlich', 'eine Folge mit sodass oder so … dass', 'ein Gegenargument mit zwar … aber', 'ein Schluss: Meiner Meinung nach …'] } },
+    { n: 35, level: 'B2', title: 'indem, ohne … zu, statt … zu', goal: 'Saying how, without and instead; a complaint on the phone and in writing.',
+      items: ['L:b2-05', 'L:b2-06', 'T:b2-u1', 'V:v15', 'P:sc15', 'W:35', 'H:35'],
+      write: { min: 150, situation: 'Sie haben für Ihre Firma 20 Sensoren bestellt. Fünf kamen beschädigt an, und der Lieferant hat Ihre erste E-Mail nicht beantwortet.', p: 'Schreiben Sie eine formelle Beschwerde (ca. 150 Wörter).', check: ['Betreff, formelle Anrede und Gruß', 'das Problem genau: Bestellnummer, Datum, Menge', 'eine klare Forderung mit Frist', 'ohne … zu oder statt … zu, und eine Bitte im Konjunktiv II'] } },
+    { n: 36, level: 'B2', title: 'Konjunktiv II der Vergangenheit', goal: 'What should have happened — the key to DTB Sprechen Teil 3; a colleague conversation.',
+      items: ['L:b2-07', 'L:b2-08', 'T:b2-hoer2', 'V:v16', 'P:sc16', 'W:36'],
+      write: { min: 120, p: 'Denken Sie an ein Projekt oder eine Situation, die nicht gut gelaufen ist. Was ist passiert, und was hätte man anders machen sollen? (ca. 120 Wörter)', check: ['zwei Sätze mit hätte … sollen / können', 'ein Satz mit wenn … hätte / wäre', 'ein Vorschlag für die Zukunft'] } },
+    { n: 37, level: 'B2', title: 'als ob und höfliche Bitten', goal: 'Unreal comparisons and polite workplace language; raising a conflict.',
+      items: ['L:b2-09', 'L:b2-10', 'V:v17', 'P:sc17', 'W:37', 'H:37'],
+      write: { min: 100, situation: 'Ein Kunde fragt per E-Mail, ob Sie seinen Auftrag eine Woche früher fertigstellen können. Das ist nicht möglich.', p: 'Antworten Sie höflich und machen Sie einen Gegenvorschlag (ca. 100 Wörter).', check: ['Dank für die Anfrage', 'eine freundliche Absage (leider …)', 'ein Gegenvorschlag im Konjunktiv II', 'formeller Gruß'] } },
+    { n: 38, level: 'B2', title: 'Konjunktiv I: indirekte Rede', goal: 'Reporting what others said — in minutes, emails and to your boss.',
+      items: ['L:b2-11', 'L:b2-12', 'T:b2-u2', 'T:b2-hoer3', 'V:v18', 'P:sc18', 'W:38'],
+      write: { min: 100, p: 'Schreiben Sie für Ihre Chefin ein kurzes Protokoll über das Telefonat mit Herrn Lang (Hören, Tag 38). Verwenden Sie die indirekte Rede. (ca. 100 Wörter)', check: ['wer, wann, worum es ging', 'drei Sätze im Konjunktiv I (er sagt, er habe …)', 'nächste Schritte: wer macht was bis wann'] } }
   ],
   roadmap: [
     { n: 13, level: 'B1', title: 'Konjunktiv II: Formen' }, { n: 14, level: 'B1', title: 'Konjunktiv II: Wünsche, Bedingungen, Höflichkeit' },
@@ -70,10 +92,7 @@ window.COURSE = {
     { n: 25, level: 'B1', title: 'Relativsätze 2: mit Präposition, wo, was' }, { n: 26, level: 'B1', title: 'wenn, als, während, bevor, nachdem, seit' },
     { n: 27, level: 'B1', title: 'um … zu und damit' }, { n: 28, level: 'B1', title: 'Doppelkonnektoren und je … desto' },
     { n: 29, level: 'B1', title: 'Präpositionen mit Genitiv; Zeit 2' }, { n: 30, level: 'B1', title: 'Adjektive ohne Artikel; Superlativ' },
-    { n: 31, level: 'B1', title: 'Partizip I und II als Adjektiv' }, { n: 32, level: 'B1', title: 'Großer Test B1' },
-    { n: 33, level: 'B2', title: 'obwohl, trotzdem, zwar … aber' }, { n: 34, level: 'B2', title: 'da, zumal, sodass, so … dass' },
-    { n: 35, level: 'B2', title: 'indem, ohne … zu, anstatt … zu' }, { n: 36, level: 'B2', title: 'Konjunktiv II der Vergangenheit' },
-    { n: 37, level: 'B2', title: 'als ob, als wenn' }, { n: 38, level: 'B2', title: 'Konjunktiv I: indirekte Rede' },
+    { n: 31, level: 'B1', title: 'Partizip I und II als Adjektiv' }, { n: 32, level: 'B1', title: 'Wiederholung B1' },
     { n: 39, level: 'B2', title: 'Passiv mit Modalverben, Passiversatz' }, { n: 40, level: 'B2', title: 'Zustandspassiv' },
     { n: 41, level: 'B2', title: 'Partizipialkonstruktionen' }, { n: 42, level: 'B2', title: 'Nominalstil' },
     { n: 43, level: 'B2', title: 'Funktionsverbgefüge' }, { n: 44, level: 'B2', title: 'Vermutungen: Modalverben und Futur' },
@@ -85,7 +104,8 @@ window.COURSE = {
   examLinks: [
     { t: 'Goethe-Zertifikat B1: kostenloses Prüfungstraining', u: 'https://www.goethe.de/de/spr/prf/ueb/pb1.html' },
     { t: 'telc: Übungstests zum Download', u: 'https://www.telc.net/lehrmaterialien/downloadbereich/' },
-    { t: 'telc Deutsch-Test für den Beruf B1: Übungstest (PDF)', u: 'https://shop.telc.net/media/catalog/product/file//1/0/10000053_20220706_5014-b00-010102_web.pdf' }
+    { t: 'telc Deutsch-Test für den Beruf B1: Übungstest (PDF)', u: 'https://shop.telc.net/media/catalog/product/file//1/0/10000053_20220706_5014-b00-010102_web.pdf' },
+    { t: 'telc Deutsch-Test für den Beruf B2: Übungstest (PDF)', u: 'https://shop.telc.net/media/catalog/product/file//1/0/1011431_20220708_5015-b00-010102_web.pdf' }
   ],
   listen: {
     text: 'Listen to 15 minutes of German. Pick something slightly above your level.',
