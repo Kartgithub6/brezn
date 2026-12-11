@@ -235,21 +235,3 @@ window.EXAMS = [
       points: ['Beschreiben Sie das Problem genau (Datum, Bestellung, Fehler).', 'Erklären Sie, welche Folgen das für Ihre Arbeit hat.', 'Formulieren Sie eine klare Forderung (Austausch, Rückerstattung, Frist).', 'Verwenden Sie formelle Wendungen: Anrede, Gruß, Konjunktiv II für Bitten.'] },
     speak: 'sx-b2' }
 ];
-
-/* Probeprüfungen: all reading, language and listening parts of a level in one timed run (the Sunday mock).
-   Writing and speaking stay separate, because they are not marked automatically. */
-(function () {
-  const mock = (id, level, title, parts) => {
-    const ex = [];
-    let time = 0;
-    parts.forEach((pid, k) => {
-      const t = TESTS[pid]; if (!t) return;
-      time += t.time || 0;
-      ex.push(txt(`Teil ${k + 1}: ${t.title}`, t.sub || ''));
-      t.ex.forEach(q => ex.push(q));
-    });
-    TESTS[id] = { level: level, kind: 'mock', time: time, title: title, sub: 'Alle Lese-, Sprachbaustein- und Hörteile am Stück, mit Zeit wie in der Prüfung. Schreiben und Sprechen übst du danach separat.', ex: ex };
-  };
-  mock('mock-b1-1', 'B1', 'Probeprüfung B1', ['x-b1-lesen', 'x-b1-sprach1', 'x-b1-sprach2']);
-  mock('mock-b2-1', 'B2', 'Probeprüfung DTB B2', ['x-b2-lesen1', 'x-b2-lesen2', 'x-b2-sprach', 'x-b2-sprach2', 'x-b2-hoeren']);
-})();

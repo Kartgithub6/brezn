@@ -19,7 +19,7 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 
 /* ---------- state ---------- */
-const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {}, mist: {} });
+const blank = () => ({ v: 2, scores: {}, flags: {}, notes: {}, writing: {}, words: {}, srs: {}, act: {}, mist: {}, trk: {} });
 /* every exercise knows where it comes from, so mistakes can be collected across lessons and tests */
 const SRC = new Map();
 for (const [id, o] of Object.entries(L).concat(Object.entries(TS))) (o.ex || []).forEach((q, i) => { if (q.t !== 'text') SRC.set(q, id + '#' + i); });
@@ -32,7 +32,7 @@ function trackMist(k, ok) {
 const liveMist = () => Object.entries(st.mist || {}).filter(([k, m]) => !m.del && srcQ(k));
 const fixedMist = () => Object.values(st.mist || {}).filter(m => m.del).length;
 function srcQ(k) { const [id, i] = k.split('#'); const o = L[id] || TS[id]; return o && o.ex && o.ex[+i] ? { id, i: +i, o, q: o.ex[+i] } : null; }
-const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act', 'mist'];
+const MERGE_KEYS = ['scores', 'flags', 'notes', 'writing', 'words', 'srs', 'act', 'mist', 'trk'];
 const Sync = { sb: null, user: null, name: '', isAdmin: false, err: '', timer: null, busy: false, again: false, ready: false, recovery: false };
 const Cloud = { ref: null, timer: null, busy: false, again: false };
 const localKey = () => Sync.user ? 'brezn-u-' + Sync.user.id : 'brezn-guest';
@@ -367,7 +367,7 @@ function milestones() {
     { id: 'mock1', i: '📝', t: 'Probeprüfung bestanden', s: 'Eine ganze Probeprüfung mit 60%', ok: Object.keys(TS).some(k => TS[k].kind === 'mock' && best(k) >= PASS), big: true }
   ];
   for (const lv of C.levels) m.push({ id: 'lv-' + lv.id, i: lv.icon, t: `${lv.name} geschafft`, s: `Großer Test ${lv.id} mit 60% bestanden`, ok: !!((lv.final && (best(lv.final) >= PASS || outLevel(lv.id))) || placed(lv.id)), big: true });
-  for (const e of (window.EXAMS || [])) m.push({ id: 'ex-' + e.level, i: '🏅', t: `Prüfungsfit ${e.level}`, s: `Alle Lese- und Sprachbausteinteile ${e.level} ab 60%`, ok: e.parts.every(id => best(id) >= PASS), big: true });
+  for (const e of (window.EXAMS || [])) m.push({ id: 'ex-' + (e.id || e.level), i: '🏅', t: `Prüfungsfit ${e.tab || e.level}`, s: `Alle Übungsteile ${e.tab || e.level} ab 60%`, ok: e.parts.every(id => best(id) >= PASS), big: true });
   return m;
 }
 function milestonesHtml(compact) {
@@ -484,7 +484,7 @@ function vTest(id) {
   const t = TS[id]; if (!t) return vMissing();
   const isLevel = t.kind === 'level', isExam = t.kind === 'exam' || t.kind === 'mock';
   const isPlace = t.kind === 'place';
-  return (isExam ? `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(t.level)}</div>` : isPlace ? '<div class="crumbs"><a href="#home">Heute</a> · Einstufung</div>' : crumbs('T:' + id, t.level)) + `<section class="page">
+  return (isExam ? `<div class="crumbs"><a href="#exam">telc-Training</a> · ${esc(t.level)}</div>` : isPlace ? '<div class="crumbs"><a href="#home">Heute</a> · Einstufung</div>' : crumbs('T:' + id, t.level)) + `<section class="page">
     <div class="spread"><h1 style="margin:0">${esc(t.title)}</h1>${isPlace ? '<span class="badge">A1 – B2</span>' : lvBadge(t.level)}</div>
     ${isPlace && st.flags.place && st.flags.place.v ? `<p class="notice small">Dein letztes Ergebnis: <b>${lvName(st.flags.place.v)} (${st.flags.place.v})</b>. Ein schlechteres Ergebnis setzt dich nicht zurück.</p>` : ''}
     <p class="muted">${esc(t.sub || '')}</p>
@@ -958,24 +958,73 @@ function vListen(n) {
     <label class="check" style="margin-top:14px"><input type="checkbox" data-heard="${n}" ${done ? 'checked' : ''}> Heute 15 Minuten gehört</label>
     <div class="row">${nextButton('H:' + n)}</div></section>`;
 }
+function examTabDefault() { const f = st.flags.extab && st.flags.extab.v; if (f && EX.some(e => e.id === f)) return f; const lv = currentDay().level; return { A1: 'A1', A2: 'A2', B1: 'B1', B2: 'B2' }[lv] || 'B1'; }
+const trkTime = { A1: 65, A2: 70, B1: 150, TB2: 140, B2: 125 };
+function trkList(id) { return Object.entries(st.trk || {}).filter(([, a]) => a && a.exam === id && !a.del).sort((x, y) => y[1].t - x[1].t); }
 function vExam() {
-  let h = `<section class="page"><h1>Prüfungstraining</h1><p class="muted">Aufgaben im Format von telc und Goethe — selbst geschrieben, nicht aus echten Prüfungen. Für echte Modelltests nutze die kostenlosen Übungstests der Prüfungsanbieter (Links unten).</p></section>`;
-  h += mocksHtml();
-  for (const e of EX) {
-    h += `<section class="page"><div class="spread"><h2 style="margin:0">${esc(e.title)}</h2>${lvBadge(e.level)}</div><p class="muted small">${esc(e.sub)}</p><ul class="items">` +
-      e.parts.map(id => { const t = TS[id]; return `<li><a class="item k-T${best(id) >= PASS ? ' done' : ''}" href="#test-${id}"><span class="ic">${best(id) >= PASS ? '✓' : 'T'}</span><span><span class="t">${esc(t.title)}</span><br><span class="s">${t.ex.filter(q => q.t !== 'text').length} Aufgaben · ca. ${t.time} Min.</span></span>${has(id) ? `<span class="sc${best(id) < PASS ? ' low' : ''}">${best(id)}%</span>` : ''}</a></li>`; }).join('') +
-      (e.write ? `<li><a class="item k-W${words(st.writing[e.write.id] && st.writing[e.write.id].text) >= e.write.min ? ' done' : ''}" href="#xwrite-${e.write.id}"><span class="ic">Sch</span><span><span class="t">${esc(e.write.title)}</span><br><span class="s">ca. ${e.write.min} Wörter · ${e.write.time} Min.</span></span></a></li>` : '') +
-      (e.speak ? `<li><a class="item k-P" href="#speak-${e.speak}"><span class="ic">S</span><span><span class="t">Sprechen: ${esc(SC[e.speak].title)}</span><br><span class="s">Rollenspiel wie in der Prüfung</span></span>${itemScore('P:' + e.speak)}</a></li>` : '') + '</ul></section>';
-  }
-  h += `<section class="page"><h2>Echte Modelltests</h2><p class="small muted">Kostenlos bei den Prüfungsanbietern selbst — die beste Probe vor dem Termin.</p><div class="row">${(C.examLinks || []).map(x => `<a class="btn ghost small" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div></section>`;
+  const cur = examTabDefault(), e = EX.find(x => x.id === cur) || EX[0];
+  const item = (href, ic, cls, t, s, sc) => `<li><a class="item ${cls}" href="${href}"><span class="ic">${ic}</span><span><span class="t">${esc(t)}</span><br><span class="s">${s}</span></span>${sc || ''}</a></li>`;
+  let h = `<section class="page"><h1>telc-Training</h1><p class="muted">Getrennt von deinem Lernpfad und ohne Sperren: Übe jede Prüfung im echten Format. Alle Aufgaben hier sind selbst geschrieben. Die offiziellen Übungstests findest du unten, mit Auswertung.</p>
+    <div class="seg extabs" role="tablist">${EX.map(x => `<button type="button" role="tab" data-extab="${esc(x.id)}" aria-selected="${x.id === e.id}">${esc(x.tab || x.level)}</button>`).join('')}</div></section>`;
+  h += `<section class="page"><div class="spread"><h2 style="margin:0">${esc(e.title)}</h2>${lvBadge(e.level)}</div><p class="muted small">${esc(e.sub || '')}</p>
+    ${e.format ? `<h3>So ist die Prüfung aufgebaut</h3><div class="fmt">${e.format.map(r => `<div class="frow"><div class="spread"><b>${esc(r[0])}</b><span class="small muted">${esc(r[2])}</span></div><div class="small">${esc(r[1])}</div></div>`).join('')}</div><p class="small"><b>${esc(e.pass || '')}</b></p>` : ''}</section>`;
+  const mk = e.mock && TS[e.mock];
+  if (mk) h += `<section class="page"><h2 style="margin-top:0">Probeprüfung</h2><ul class="items">${item('#test-' + e.mock, best(e.mock) >= PASS ? '✓' : '📝', 'k-T' + (best(e.mock) >= PASS ? ' done' : ''), mk.title, `${mk.ex.filter(q => q.t !== 'text').length} Aufgaben · ca. ${mk.time} Min. mit Timer${st.scores[e.mock] ? ' · zuletzt ' + st.scores[e.mock].last + '%, beste ' + st.scores[e.mock].best + '%' : ''}`)}</ul><p class="small muted">Tipp: jeden Sonntag eine Probeprüfung. Danach Schreiben und Sprechen separat üben.</p></section>`;
+  h += `<section class="page"><h2 style="margin-top:0">Üben im Prüfungsformat</h2><ul class="items">` +
+    e.parts.map(id => { const t = TS[id]; if (!t) return ''; const ok = best(id) >= PASS; return item('#test-' + id, ok ? '✓' : t.ex.some(q => q.audio) ? '🎧' : 'T', 'k-T' + (ok ? ' done' : ''), t.title, `${t.ex.filter(q => q.t !== 'text').length} Aufgaben · ${t.time || 10} Min.`, itemScore('T:' + id)); }).join('') +
+    (e.write ? item('#xwrite-' + e.write.id, words(st.writing[e.write.id] && st.writing[e.write.id].text) >= e.write.min ? '✓' : 'Sch', 'k-W' + (words(st.writing[e.write.id] && st.writing[e.write.id].text) >= e.write.min ? ' done' : ''), e.write.title, `ca. ${e.write.min} Wörter · ${e.write.time} Min.`) : '') +
+    (e.speaks || [e.speak]).filter(id => SC[id]).map(id => item('#speak-' + id, 'S', 'k-P', 'Sprechen: ' + SC[id].title, 'Rollenspiel wie in der Prüfung', itemScore('P:' + id))).join('') + '</ul></section>';
+  const att = trkList(e.id);
+  h += `<section class="page"><h2 style="margin-top:0">Offizielle Übungstests</h2><p class="small muted">Kostenlos bei den Prüfungsanbietern. Mach den Test aus dem PDF mit Timer, prüfe deine Antworten mit dem Lösungsschlüssel im PDF und trag dann ein, wie viele richtig waren — Brezn rechnet und speichert deinen Verlauf.</p>
+    <ul class="links">${(e.official || []).map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)} ↗</a></li>`).join('')}</ul>
+    <a class="btn" href="#trk-${esc(e.id)}">Ergebnis eintragen</a>
+    ${att.length ? `<ul class="hist">${att.slice(0, 5).map(([, a]) => `<li><span>${esc(new Date(a.t).toLocaleDateString('de-DE'))} · ${esc(a.test || 'Übungstest')}</span><b class="${a.pct >= 60 ? 'ok' : 'low'}">${a.pct}%</b></li>`).join('')}</ul>` : ''}</section>`;
   return h;
+}
+function mountExam() {
+  $app.querySelectorAll('[data-extab]').forEach(b => b.onclick = () => { st.flags.extab = { v: b.dataset.extab, t: now() }; persist(); route(); });
+}
+/* ---------- score tracker for the official practice tests ---------- */
+function vTracker(id) {
+  const e = EX.find(x => x.id === id); if (!e) return vMissing();
+  const att = trkList(id);
+  return `<div class="crumbs"><a href="#exam">telc-Training</a> · ${esc(e.tab || e.level)}</div><section class="page"><h1 style="margin-top:0">Übungstest auswerten</h1><p class="muted small">${esc(e.title)}. Trag ein, wie viele Aufgaben pro Teil richtig waren. Die Anzahl der Aufgaben kannst du anpassen, falls dein Übungstest anders aufgebaut ist.</p>
+    <label class="fld"><span>Welcher Test?</span><input type="text" data-trk-test list="trk-tests" placeholder="z. B. telc Übungstest 1" value="${esc((e.official && e.official[0] && e.official[0].t) || '')}"><datalist id="trk-tests">${(e.official || []).map(x => `<option value="${esc(x.t)}">`).join('')}</datalist></label>
+    <div class="timer" data-timer="${trkTime[id] || 60}"><span>⏱ Zeit für die schriftliche Prüfung: <b data-clock>${trkTime[id] || 60}:00</b></span><button type="button" class="btn small" data-timer-go>Timer starten</button></div>
+    <table class="ptbl trk"><thead><tr><th>Teil</th><th>richtig</th><th>von</th>${e.sheet.some(r => r[2]) ? '<th>Punkte</th>' : ''}</tr></thead><tbody>
+    ${e.sheet.map((r, i) => `<tr><td>${esc(r[0])}</td><td><input type="number" min="0" max="${r[1]}" inputmode="numeric" data-r="${i}" aria-label="${esc(r[0])}: richtig"></td><td><input type="number" min="1" value="${r[1]}" inputmode="numeric" data-n="${i}" aria-label="${esc(r[0])}: Anzahl"></td>${e.sheet.some(x => x[2]) ? `<td class="small" data-p="${i}">–</td>` : ''}</tr>`).join('')}</tbody></table>
+    <div class="row"><b data-trk-sum>–</b><button type="button" class="btn" data-trk-save>Speichern</button></div>
+    ${e.sheet.some(r => r[2]) ? '<p class="small muted">Punkte nach der Gewichtung im Übungstest (ungefähr). Schreiben und Sprechen bewertet die Prüfung mit Kriterien — schätze den Schreibteil ehrlich oder lass ihn von deiner Lehrkraft bewerten.</p>' : ''}
+    <h2>Dein Verlauf</h2>${att.length ? `<ul class="hist">${att.map(([k, a]) => `<li><span>${esc(new Date(a.t).toLocaleDateString('de-DE'))} · ${esc(a.test || 'Übungstest')}<br><span class="small muted">${a.secs.map(x => esc(x[0]) + ' ' + x[1] + '/' + x[2]).join(' · ')}</span></span><b class="${a.pct >= 60 ? 'ok' : 'low'}">${a.pct}%</b></li>`).join('')}</ul>` : '<p class="small muted">Noch keine Ergebnisse.</p>'}</section>`;
+}
+function mountTracker(id) {
+  const e = EX.find(x => x.id === id); if (!e) return;
+  startTimerUi({});
+  const calc = () => {
+    let got = 0, max = 0; const secs = [];
+    e.sheet.forEach((r, i) => {
+      const n = Math.max(1, +$app.querySelector(`[data-n="${i}"]`).value || r[1]), raw = $app.querySelector(`[data-r="${i}"]`).value, right = Math.min(n, Math.max(0, +raw || 0));
+      const pts = r[2] || n, p = right / n * pts; got += raw === '' ? 0 : p; max += pts;
+      const cell = $app.querySelector(`[data-p="${i}"]`); if (cell) cell.textContent = raw === '' ? '–' : `${Math.round(p * 10) / 10} / ${pts}`;
+      secs.push([r[0], right, n, raw === '' ? null : Math.round(p * 10) / 10]);
+    });
+    const pct = max ? Math.round(100 * got / max) : 0;
+    $app.querySelector('[data-trk-sum]').textContent = `${pct}% ${pct >= 60 ? '— bestanden ✓' : '— noch nicht 60 %'}`;
+    return { secs, pct };
+  };
+  $app.querySelectorAll('[data-r],[data-n]').forEach(x => x.oninput = calc);
+  $app.querySelector('[data-trk-save]').onclick = () => {
+    const r = calc(); if (r.secs.every(x => x[3] === null)) { toast('Trag zuerst deine Ergebnisse ein.'); return; }
+    st.trk = st.trk || {}; st.trk['a' + Date.now().toString(36)] = { exam: id, test: $app.querySelector('[data-trk-test]').value.trim(), secs: r.secs.filter(x => x[3] !== null).map(x => [x[0], x[1], x[2]]), pct: r.pct, t: now() };
+    save(); toast(`Gespeichert: ${r.pct}%`); route();
+  };
 }
 function vXWrite(id) {
   const e = EX.find(x => x.write && x.write.id === id); if (!e) return vMissing();
   const w = e.write;
-  return `<div class="crumbs"><a href="#exam">Prüfung</a> · ${esc(e.level)}</div><section class="page"><div class="spread"><h1 style="margin:0">${esc(w.title)}</h1>${lvBadge(e.level)}</div>
+  return `<div class="crumbs"><a href="#exam">telc-Training</a> · ${esc(e.tab || e.level)}</div><section class="page"><div class="spread"><h1 style="margin:0">${esc(w.title)}</h1>${lvBadge(e.level)}</div>
     <p class="notice gold small">Zeit: ${w.time} Minuten · Länge: ca. ${w.min} Wörter</p>${writeTask(w.id, w.p, w.points, w.min, w.situation ? `<div class="scene">${hl(w.situation)}</div>` : '')}
-    <div class="row"><button type="button" class="btn ghost" data-copy>Text kopieren</button><a class="btn" href="#exam">Zurück zum Training</a></div></section>`;
+    <div class="row"><button type="button" class="btn ghost" data-copy>Text kopieren</button><a class="btn" href="#exam">Zurück zum telc-Training</a></div></section>`;
 }
 
 /* ---------- plan ---------- */
@@ -1095,7 +1144,8 @@ function route() {
   else if ((m = /^speak-([\w-]+)$/.exec(h))) { $app.innerHTML = vSpeak(m[1]); nav = 'speak'; if (SC[m[1]]) mountSpeak(m[1]); }
   else if ((m = /^write-(\d+)$/.exec(h))) $app.innerHTML = vWrite(m[1]);
   else if ((m = /^listen-(\d+)$/.exec(h))) $app.innerHTML = vListen(m[1]);
-  else if (h === 'exam') { $app.innerHTML = vExam(); nav = 'exam'; }
+  else if (h === 'exam') { $app.innerHTML = vExam(); nav = 'exam'; mountExam(); }
+  else if ((m = /^trk-([\w-]+)$/.exec(h))) { $app.innerHTML = vTracker(m[1]); nav = 'exam'; mountTracker(m[1]); }
   else if ((m = /^xwrite-([\w-]+)$/.exec(h))) { $app.innerHTML = vXWrite(m[1]); nav = 'exam'; }
   else if (h === 'plan') { $app.innerHTML = vPlan(); nav = 'plan'; }
   else if (h === 'login' || h === 'signup') { $app.innerHTML = vLogin(h); nav = 'account'; }
@@ -1207,8 +1257,8 @@ async function copy(text) {
 }
 /* umlaut keyboard */
 const kbd = document.getElementById('kbd'); let lastField = null;
-document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=password]):not([type=email]),textarea')) { lastField = e.target; kbd.hidden = false; } });
-document.addEventListener('focusout', () => { setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches('input:not([type=checkbox]):not([type=password]):not([type=email]),textarea')) kbd.hidden = true; }, 150); });
+document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=password]):not([type=email]):not([type=number]),textarea')) { lastField = e.target; kbd.hidden = false; } });
+document.addEventListener('focusout', () => { setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches('input:not([type=checkbox]):not([type=password]):not([type=email]):not([type=number]),textarea')) kbd.hidden = true; }, 150); });
 kbd.addEventListener('mousedown', e => e.preventDefault());
 kbd.addEventListener('click', e => {
   const b = e.target.closest('[data-ch]'); if (!b || !lastField || lastField.readOnly) return;
