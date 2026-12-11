@@ -212,4 +212,43 @@
   de('b1-25', `${T(['Form|Bedeutung|Beispiel', '<b>Partizip I</b> = Infinitiv + <b>d</b>|aktiv, passiert gleichzeitig|das schlafen<b>d</b>e Kind (= das Kind, das schläft)', '<b>Partizip II</b>|passiv oder abgeschlossen|das reparierte Auto (= das Auto, das repariert wurde)'])}
   <div class="rule">Vor einem Nomen bekommen sie normale <b>Adjektivendungen</b>: der ankommend<b>e</b> Zug, ein gebraucht<b>es</b> Fahrrad, mit gekocht<b>en</b> Kartoffeln.<br>Nach einem Verb beschreibt das Partizip I, wie etwas passiert: <i>Er kam <b>lachend</b> ins Zimmer.</i></div>
   <p class="ex">Achtung, [[kochendes|boiling|kochen → kochend]] Wasser! Ich habe ein gebrauchtes Fahrrad gekauft.</p>`);
+  de('b2-21', `<p>In formellen Texten wird ein Verb oft durch <b>Nomen + festes Verb</b> ersetzt. Das Verb hat kaum Bedeutung, das Nomen trägt sie. Man kann das Verb nicht austauschen.</p>
+  ${T(['Funktionsverbgefüge|einfaches Verb', 'eine Entscheidung <b>treffen</b>|entscheiden', 'in Betracht <b>ziehen</b>|berücksichtigen, überlegen', 'zur Verfügung <b>stellen</b>|geben, bereitstellen', 'Rücksicht <b>nehmen</b> auf|berücksichtigen', 'Kritik <b>üben</b> an|kritisieren', 'zum Ausdruck <b>bringen</b>|ausdrücken', 'in Anspruch <b>nehmen</b>|nutzen', 'einen Antrag <b>stellen</b>|beantragen'])}
+  <div class="warn">„eine Entscheidung machen“ ist ein typischer Fehler. Lerne jede Verbindung als Block, wie ein Wort.</div>`);
+
+  de('b2-22', `<p>Manche festen Verbindungen haben eine <b>passivische</b> Bedeutung oder beschreiben einen Zustand. Sie sind sehr häufig in Nachrichten, Regeln und Meetings.</p>
+  ${T(['Verbindung|Bedeutung', 'zur Diskussion <b>stehen</b>|wird diskutiert', 'in Frage <b>kommen</b>|ist möglich', 'zum Einsatz <b>kommen</b>|wird eingesetzt', 'in Kraft <b>treten</b>|gilt ab jetzt', 'zur Sprache <b>kommen</b>|wird besprochen', 'unter Druck <b>stehen</b>|hat viel Stress', 'in Kontakt <b>treten</b> mit|kontaktieren'])}`);
+
+  de('b2-23', `<p>Modalverben können zeigen, <b>wie sicher</b> du bist — nicht, was jemand tun muss oder darf.</p>
+  ${T(['Wie sicher?|Modalverb|Beispiel', 'fast sicher|<b>muss</b>|Er <b>muss</b> krank sein.', 'wahrscheinlich|<b>dürfte</b>|Sie <b>dürfte</b> im Stau stehen.', 'möglich|<b>kann / könnte</b>|Er <b>könnte</b> den Termin vergessen haben.', 'fast unmöglich|<b>kann nicht</b>|Das <b>kann nicht</b> stimmen.'])}
+  <div class="rule">Über die Vergangenheit: Modalverb + <b>Partizip II + haben / sein</b>: <i>Er muss den Zug verpasst <b>haben</b>.</i></div>
+  <div class="warn">Hier bedeutet <b>dürfte</b> „wahrscheinlich“ — nicht „hätte die Erlaubnis“.</div>`);
+
+  de('b2-24', `${T(['Form|Gebrauch|Beispiel', '<b>Futur I</b> + wohl|Vermutung über jetzt|Sie <b>wird</b> wohl noch im Büro <b>sein</b>.', '<b>Futur II</b>: wird + Partizip II + haben/sein|Vermutung über die Vergangenheit|Er <b>wird</b> den Bus <b>verpasst haben</b>.', '<b>Futur II</b>|abgeschlossen bis zu einem Zeitpunkt|Bis Freitag <b>werden</b> wir das Projekt <b>abgeschlossen haben</b>.'])}
+  <p>Adverbien: <i>vermutlich, wahrscheinlich, vielleicht, bestimmt, sicher</i> — und <b>angeblich</b> = man sagt es, aber ich bin nicht sicher.</p>`);
+
+  de('b2-25', `${T(['Das Nomen davor ist …|Relativpronomen im Genitiv|Beispiel', 'maskulin oder neutral|<b>dessen</b>|der Kollege, <b>dessen</b> Auto kaputt ist', 'feminin|<b>deren</b>|die Firma, <b>deren</b> Produkte wir verkaufen', 'Plural|<b>deren</b>|die Kunden, <b>deren</b> Bestellungen fehlen'])}
+  <div class="rule">dessen / deren ersetzen <i>sein / ihr</i>. Das Nomen danach hat <b>keinen Artikel</b>, ein Adjektiv bekommt die starke Endung: <i>dessen neu<b>es</b> Auto</i>.</div>`);
+
+  de('b2-26', `${T(['Form|Beispiel', '<b>wer</b> … (der)|<b>Wer</b> zu spät kommt, (<b>der</b>) muss warten.', '<b>wem / wen</b> … der|<b>Wem</b> das nicht gefällt, <b>der</b> kann gehen.', '<b>was</b> nach alles, etwas, nichts, das Beste|Das ist alles, <b>was</b> ich weiß.', '<b>was</b> für einen ganzen Satz|Er kündigte, <b>was</b> alle überraschte.', '<b>wo(r)</b> + Präposition statt was|Das ist etwas, <b>worüber</b> ich nachdenken muss.'])}
+  <div class="rule"><b>wer</b> = jeder, der … Der zweite Teil kann mit <b>der / den / dem</b> beginnen, je nach Kasus.</div>`);
+
+  de('b2-27', `${T(['Präposition|Bedeutung|Beispiel', '<b>aufgrund / infolge</b>|Grund / Folge|Infolge des Sturms fiel der Strom aus.', '<b>angesichts</b>|wenn man … sieht|Angesichts der hohen Kosten …', '<b>mithilfe</b>|mit Hilfe von|mithilfe einer App', '<b>anlässlich</b>|aus Anlass von|anlässlich seines Geburtstags', '<b>bezüglich / hinsichtlich</b>|was … betrifft|Bezüglich Ihrer Anfrage …', '<b>innerhalb / außerhalb</b>|in / außer einer Zeit oder einem Ort|innerhalb eines Monats', '<b>laut</b>|nach Angabe von|laut Vertrag'])}
+  <div class="rule">Ein starker Anfang für formelle E-Mails: <i>Bezüglich Ihrer Anfrage vom 3. März …</i></div>`);
+
+  de('b2-28', `${T(['Verb|Nomen|Adjektiv', 'sich interessieren <b>für</b>|das Interesse <b>an</b>|interessiert <b>an</b>', 'sich freuen <b>auf / über</b>|die Freude <b>auf / über</b>|froh <b>über</b>', 'Angst haben <b>vor</b>|die Angst <b>vor</b>|—', 'abhängen <b>von</b>|die Abhängigkeit <b>von</b>|abhängig <b>von</b>'])}
+  <p>Adjektive als Block lernen: <i>verantwortlich <b>für</b>, stolz <b>auf</b>, zufrieden <b>mit</b>, begeistert <b>von</b>, gewöhnt <b>an</b>, bereit <b>zu</b>, bekannt <b>für</b>, überzeugt <b>von</b></i>.</p>
+  <div class="warn">Das Nomen kann eine andere Präposition haben als das Verb: sich interessieren <b>für</b> — aber das Interesse <b>an</b>.</div>`);
+
+  de('b2-29', `${T(['Teil|Redemittel', '<b>Betreff</b>|Beschwerde über Ihre Lieferung vom 3. Mai (Bestellnr. 4471)', '<b>Anrede</b>|Sehr geehrte Frau Weber, / Sehr geehrte Damen und Herren,', '<b>Einleitung</b>|ich wende mich an Sie, weil … · Bezüglich Ihrer Anzeige …', '<b>Problem</b>|Leider musste ich feststellen, dass … · Zu meinem Bedauern …', '<b>Folgen</b>|Dadurch konnte ich … nicht … · Das hat zur Folge, dass …', '<b>Forderung</b>|Ich bitte Sie daher, … · Ich erwarte, dass Sie … bis zum …', '<b>Schluss</b>|Für Rückfragen stehe ich gern zur Verfügung. · Ich freue mich auf Ihre Antwort.', '<b>Gruß</b>|Mit freundlichen Grüßen'])}
+  <div class="rule">Die Prüfer achten auf: alle Punkte der Aufgabe, klare Struktur, formelles Register (Sie), Konnektoren (deshalb, außerdem, jedoch) und korrekte Grammatik. Ein kurzer, vollständiger Brief ist besser als ein langer, unordentlicher.</div>`);
+
+  de('b2-30', `${T(['Funktion|Redemittel', '<b>Meinung</b>|Meiner Meinung nach … · Ich bin der Ansicht, dass … · Ich halte … für …', '<b>Argument dafür</b>|Ein wichtiges Argument dafür ist … · Dafür spricht, dass …', '<b>Argument dagegen</b>|Dagegen spricht, dass … · Ein Nachteil ist allerdings …', '<b>andere Sicht</b>|Manche sind allerdings der Meinung, dass …', '<b>Beispiel</b>|Aus meiner Erfahrung … · Ein gutes Beispiel dafür ist …', '<b>Schluss</b>|Zusammenfassend lässt sich sagen, dass … · Alles in allem …'])}
+  <div class="warn">„Meiner Meinung nach“ steht auf Position 1 — das Verb kommt direkt danach: <i>Meiner Meinung nach <b>ist</b> das gut.</i></div>`);
+
+  de('b2-31', `${T(['Schritt|Redemittel', '<b>Einstieg</b>|In meiner Präsentation geht es um … · Ich möchte Ihnen heute … vorstellen.', '<b>Gliederung</b>|Ich habe meine Präsentation in drei Teile gegliedert: Zuerst … dann … zum Schluss …', '<b>Überleitung</b>|Damit komme ich zum nächsten Punkt. · Kommen wir nun zu …', '<b>Grafik</b>|Wie Sie auf der Grafik sehen, … · Auffällig ist, dass …', '<b>Heimatland</b>|In meinem Heimatland ist das anders: …', '<b>Schluss</b>|Ich fasse kurz zusammen: … · Vielen Dank für Ihre Aufmerksamkeit. Haben Sie Fragen?'])}
+  <div class="rule">Wenn du eine Antwort nicht weißt: <i>Das ist eine gute Frage. Dazu habe ich leider keine genauen Zahlen, aber ich denke, …</i></div>`);
+
+  de('b2-32', `${T(['Funktion|Redemittel', '<b>zustimmen</b>|Da stimme ich Ihnen zu. · Das sehe ich genauso.', '<b>höflich widersprechen</b>|Das sehe ich etwas anders, weil … · Da bin ich anderer Meinung.', '<b>vorschlagen</b>|Was halten Sie davon, wenn …? · Wie wäre es, wenn …? · Ich schlage vor, dass …', '<b>reagieren</b>|Gute Idee, aber … · Das ist ein guter Punkt.', '<b>sich einigen</b>|Könnten wir uns darauf einigen, dass …? · Dann machen wir es so: …'])}
+  <div class="rule">In der Prüfung gibt es Punkte für <b>Interaktion</b>: Reagiere auf deinen Partner, stelle Fragen und ende mit einer klaren Entscheidung.</div>`);
 })();

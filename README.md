@@ -8,12 +8,12 @@ Live: **https://kartgithub6.github.io/brezn/**
 
 | | |
 | --- | --- |
-| Days | 1–42: A1, A2, all of B1, and B2 up to Day 42 (aimed at the Deutsch-Test für den Beruf B2); 43–52 planned |
-| Grammar | 89 lessons, 37 tests — all written for this app. B1/B2 explanations in English or simple German |
-| Vocabulary | 41 sets with a work and engineering focus; spaced-repetition flashcards |
-| Speaking | 45 role-plays, including all three parts of the DTB B2 oral exam |
+| Days | 1–52: A1, A2, B1 and B2 (aimed at telc Deutsch B2 and the Deutsch-Test für den Beruf B2), ending with four exam-training days |
+| Grammar | 101 lessons, 49 tests — all written for this app. B1/B2 explanations in English or simple German |
+| Vocabulary | 46 sets with a work and engineering focus; spaced-repetition flashcards |
+| Speaking | 75 role-plays — everyday life (doctor, pharmacy, checkout, restaurant …), work, job interviews and all oral exam parts — each with a conversation to listen to first |
 | Listening | exam-style tasks read aloud by the browser, transcript after you answer |
-| Exam | A2, B1 and DTB B2 sections, Sunday mock exams with a timer, links to the official free model tests |
+| Exam | telc training area (A1, A2, B1, telc B2, DTB B2) open without locks: original tasks in exam format, timed mock exams, links to the official free model tests and a score tracker |
 | Learning tools | placement test, Fehlertrainer (your mistakes come back until right twice), 19 milestones |
 | App | install on a phone's home screen; works offline |
 | Accounts | optional email login, synced progress, admin class view, error reports |

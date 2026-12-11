@@ -28,7 +28,9 @@ window.COURSE = {
       units: [
         { title: 'Sätze verbinden B2', lessons: ['b2-01', 'b2-02', 'b2-03', 'b2-04', 'b2-05', 'b2-06'], test: 'b2-u1' },
         { title: 'Konjunktiv B2', lessons: ['b2-07', 'b2-08', 'b2-09', 'b2-10', 'b2-11', 'b2-12'], test: 'b2-u2' },
-        { title: 'Passiv und Nominalstil', lessons: ['b2-13', 'b2-14', 'b2-15', 'b2-16', 'b2-17', 'b2-18', 'b2-19', 'b2-20'], test: 'b2-u3' }
+        { title: 'Passiv und Nominalstil', lessons: ['b2-13', 'b2-14', 'b2-15', 'b2-16', 'b2-17', 'b2-18', 'b2-19', 'b2-20'], test: 'b2-u3' },
+        { title: 'Formelle Sprache und Vermutungen', lessons: ['b2-21', 'b2-22', 'b2-23', 'b2-24', 'b2-25', 'b2-26', 'b2-27', 'b2-28'], test: 'b2-u4' },
+        { title: 'Prüfungstraining: Redemittel', lessons: ['b2-29', 'b2-30', 'b2-31', 'b2-32'] }
       ] }
   ],
   days: [
@@ -157,15 +159,39 @@ window.COURSE = {
       write: { min: 120, situation: 'Eine Grafik zeigt: Der Anteil erneuerbarer Energien am Strom in Ihrem Heimatland ist in zehn Jahren von 10 auf 25 Prozent gestiegen.', p: 'Beschreiben Sie die Entwicklung und sagen Sie Ihre Meinung (ca. 120 Wörter).', check: ['Die Grafik zeigt … / Der Anteil ist von … auf … gestiegen', 'zwei Partizipialattribute (die steigenden Kosten …)', 'ein Vergleich mit Deutschland', 'Ihre Meinung mit Begründung'] } },
     { n: 42, level: 'B2', title: 'Nominalstil', goal: 'Writing like a formal letter, and understanding official language.',
       items: ['L:b2-19', 'L:b2-20', 'T:b2-u3', 'V:v22', 'P:sc22', 'W:42'],
-      write: { min: 150, situation: 'Sie möchten eine Weiterbildung „Projektmanagement“ machen und bitten Ihren Arbeitgeber, die Kosten zu übernehmen.', p: 'Schreiben Sie einen formellen Antrag an die Personalabteilung (ca. 150 Wörter).', check: ['Betreff, formelle Anrede und Gruß', 'zwei Ausdrücke im Nominalstil (zur Verbesserung …, nach Abschluss …)', 'warum die Weiterbildung auch der Firma hilft', 'eine höfliche Bitte um Rückmeldung bis zu einem Datum'] } }
+      write: { min: 150, situation: 'Sie möchten eine Weiterbildung „Projektmanagement“ machen und bitten Ihren Arbeitgeber, die Kosten zu übernehmen.', p: 'Schreiben Sie einen formellen Antrag an die Personalabteilung (ca. 150 Wörter).', check: ['Betreff, formelle Anrede und Gruß', 'zwei Ausdrücke im Nominalstil (zur Verbesserung …, nach Abschluss …)', 'warum die Weiterbildung auch der Firma hilft', 'eine höfliche Bitte um Rückmeldung bis zu einem Datum'] } },
+    { n: 43, level: 'B2', title: 'Funktionsverbgefüge', goal: 'Formal noun + verb phrases for meetings, letters and the exam.',
+      items: ['L:b2-21', 'L:b2-22', 'V:v42', 'P:sc43', 'W:43', 'H:43'],
+      write: { min: 120, situation: 'Ihre Abteilung bekommt neue Software. Ihr Chef hat Sie gebeten, das Team zu informieren.', p: 'Schreiben Sie eine E-Mail an Ihr Team (ca. 120 Wörter): Welche Software kommt zum Einsatz, ab wann, wer hilft bei Fragen?', check: ['drei Funktionsverbgefüge (zum Einsatz kommen, zur Verfügung stehen, in Kraft treten …)', 'eine klare Bitte an das Team', 'halbformelle Anrede und Gruß'] } },
+    { n: 44, level: 'B2', title: 'Vermutungen: Modalverben und Futur', goal: 'Saying how sure you are — muss, dürfte, könnte, wird wohl.',
+      items: ['L:b2-23', 'L:b2-24', 'V:v43', 'P:sc44', 'W:44'],
+      write: { min: 120, situation: 'Seit einer Woche ist der Stromverbrauch in Ihrem Büro doppelt so hoch wie sonst. Niemand weiß, warum.', p: 'Schreiben Sie Ihrer Teamleiterin (ca. 120 Wörter): Was könnte der Grund sein? Was schlagen Sie vor?', check: ['drei Vermutungen mit verschiedenen Modalverben (muss, dürfte, könnte)', 'eine Vermutung mit Futur II (… wird … vergessen haben)', 'ein Vorschlag (Ich schlage vor, dass …)'] } },
+    { n: 45, level: 'B2', title: 'Relativsätze mit dessen, deren, wer und was', goal: 'Packing more information into one sentence.',
+      items: ['L:b2-25', 'L:b2-26', 'V:v44', 'P:sc45', 'W:45', 'H:45'],
+      write: { min: 120, situation: 'Ein neuer Kollege fängt nächste Woche in Ihrem Team an.', p: 'Schreiben Sie ihm eine Willkommens-E-Mail (ca. 120 Wörter): Stellen Sie drei Kolleginnen oder Kollegen vor und geben Sie ihm Tipps für die erste Woche.', check: ['zwei Relativsätze mit dessen oder deren', 'ein Satz mit wer … (der)', 'ein Satz mit alles, was / etwas, was'] } },
+    { n: 46, level: 'B2', title: 'Präpositionen mit Genitiv', goal: 'aufgrund, angesichts, bezüglich — the language of formal letters and news.',
+      items: ['L:b2-27', 'V:v45', 'P:sc46', 'W:46'],
+      write: { min: 120, situation: 'Wegen eines Wasserschadens ist Ihr Büro zwei Wochen geschlossen. Sie schreiben an einen wichtigen Kunden.', p: 'Schreiben Sie eine formelle E-Mail (ca. 120 Wörter): Informieren Sie über die Situation, die Folgen für den Kunden und eine Lösung.', check: ['drei Präpositionen mit Genitiv (aufgrund, infolge, bezüglich, innerhalb …)', 'eine Entschuldigung', 'ein konkreter Vorschlag mit Termin'] } },
+    { n: 47, level: 'B2', title: 'Nomen und Adjektive mit Präpositionen', goal: 'Interesse an, zufrieden mit, stolz auf — talking about yourself at work.',
+      items: ['L:b2-28', 'T:b2-u4', 'V:v46', 'P:sc47', 'W:47'],
+      write: { min: 120, situation: 'Für den Newsletter Ihrer Firma sollen Sie sich kurz vorstellen.', p: 'Schreiben Sie einen kurzen Text über sich (ca. 120 Wörter): Was machen Sie, worauf sind Sie stolz, wofür interessieren Sie sich?', check: ['drei Adjektive mit Präposition (stolz auf, zufrieden mit, verantwortlich für …)', 'ein Nomen mit Präposition (Interesse an, Freude an …)', 'ein Satz über Ihre Pläne'] } },
+    { n: 48, level: 'B2', title: 'Wiederholung B2 und großer Test', goal: 'Review day: the big B2 test. Pass it, and all of B2 is done.',
+      items: ['T:b2-final', 'W:48', 'H:48'],
+      write: { min: 150, situation: 'Sie haben sich eine Woche lang auf die B2-Prüfung vorbereitet.', p: 'Schreiben Sie einen Text über Ihren Lernweg (ca. 150 Wörter): Was hat gut funktioniert, was war schwer, was machen Sie bis zur Prüfung noch?', check: ['ein Satz mit obwohl oder trotzdem', 'ein Satz im Konjunktiv II der Vergangenheit (Ich hätte … sollen)', 'ein Satz im Passiv', 'eine Vermutung (Das dürfte …)'] } },
+    { n: 49, level: 'B2', title: 'Prüfungstraining: E-Mail und Beschwerde', goal: 'Exam writing: a complete formal complaint with all points covered.',
+      items: ['L:b2-29', 'P:sc48', 'W:49'],
+      write: { min: 150, situation: 'Sie haben für Ihr Team einen Seminarraum in einem Hotel gebucht. Der Raum war zu klein, der Beamer funktionierte nicht, und das Mittagessen kam eine Stunde zu spät.', p: 'Schreiben Sie eine Beschwerde an das Hotel (ca. 150 Wörter). Gehen Sie auf alle drei Probleme ein, beschreiben Sie die Folgen und machen Sie eine Forderung.', check: ['Betreff, formelle Anrede und Gruß', 'alle drei Probleme erwähnt', 'Folgen: Dadurch … / Das hatte zur Folge, dass …', 'eine klare Forderung mit Frist (bis zum …)'] } },
+    { n: 50, level: 'B2', title: 'Prüfungstraining: Forumsbeitrag', goal: 'Exam writing: give and support an opinion in a structured post.',
+      items: ['L:b2-30', 'P:sc49', 'W:50', 'H:50'],
+      write: { min: 150, situation: 'In einem Online-Forum wird diskutiert: „Sollten alle Firmen die Vier-Tage-Woche einführen?“', p: 'Schreiben Sie einen Forumsbeitrag (ca. 150 Wörter): Ihre Meinung, zwei Argumente, ein Gegenargument, ein Beispiel aus Ihrer Erfahrung.', check: ['Einleitung mit Meinung (Ich bin der Ansicht, dass …)', 'zwei Argumente mit Konnektoren (außerdem, zudem)', 'ein Gegenargument (Dagegen spricht allerdings …)', 'Schluss (Zusammenfassend …)'] } },
+    { n: 51, level: 'B2', title: 'Prüfungstraining: Präsentation', goal: 'Exam speaking: a structured three-minute talk.',
+      items: ['L:b2-31', 'P:sc50', 'W:51'],
+      write: { min: 120, situation: 'Sie sollen im Kurs drei Minuten über das Thema „Energie sparen im Alltag“ sprechen.', p: 'Schreiben Sie Ihre Präsentation als Stichpunkte und Sätze auf (ca. 120 Wörter) und sprechen Sie sie danach laut — mit Timer.', check: ['Einleitung: In meiner Präsentation geht es um …', 'Gliederung in drei Teile', 'ein Beispiel aus Ihrem Heimatland', 'Schluss mit Zusammenfassung und Dank'] } },
+    { n: 52, level: 'B2', title: 'Prüfungstraining: Diskussion und Problemlösung', goal: 'Exam speaking: discuss, suggest, agree — then go to the telc area for full mocks.',
+      items: ['L:b2-32', 'P:sc51', 'W:52'],
+      write: { min: 120, situation: 'Sie und eine Kollegin planen die Weihnachtsfeier. Sie haben verschiedene Ideen.', p: 'Schreiben Sie das Gespräch als Dialog auf (ca. 120 Wörter): Vorschlag, Gegenvorschlag, Kompromiss, Aufgabenverteilung.', check: ['zwei Vorschläge (Was halten Sie davon, wenn …? / Wie wäre es, wenn …?)', 'höflicher Widerspruch (Das sehe ich etwas anders, weil …)', 'eine Einigung (Dann machen wir es so: …)'] } }
   ],
-  roadmap: [
-    { n: 43, level: 'B2', title: 'Funktionsverbgefüge' }, { n: 44, level: 'B2', title: 'Vermutungen: Modalverben und Futur' },
-    { n: 45, level: 'B2', title: 'Relativsätze mit wessen, wer, was' }, { n: 46, level: 'B2', title: 'Präpositionen mit Genitiv' },
-    { n: 47, level: 'B2', title: 'Nomen und Adjektive mit Präpositionen' }, { n: 48, level: 'B2', title: 'Großer Test B2' },
-    { n: 49, level: 'B2', title: 'Prüfungstraining: E-Mail und Beschwerde' }, { n: 50, level: 'B2', title: 'Prüfungstraining: Forumsbeitrag' },
-    { n: 51, level: 'B2', title: 'Prüfungstraining: Präsentation' }, { n: 52, level: 'B2', title: 'Prüfungstraining: Diskussion' }
-  ],
+  roadmap: [],
   examLinks: [
     { t: 'Goethe-Zertifikat B1: kostenloses Prüfungstraining', u: 'https://www.goethe.de/de/spr/prf/ueb/pb1.html' },
     { t: 'telc: Übungstests zum Download', u: 'https://www.telc.net/lehrmaterialien/downloadbereich/' },

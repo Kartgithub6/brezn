@@ -427,5 +427,86 @@ sc42: { level: 'B1', title: 'Ein Abschiedsfest planen', place: 'Prüfungsformat 
     { say: 'Gute Idee! Sollen wir Essen mitbringen oder bestellen?', task: 'Give your opinion with einerseits … andererseits, then decide.', need: [['abwägen', 'einerseits|andererseits|zwar'], ['Entscheidung', 'bestellen|mitbringen|kochen']], model: 'Einerseits ist Bestellen einfacher, andererseits ist Mitbringen persönlicher. Ich würde vorschlagen, dass jeder etwas mitbringt.' },
     { say: 'Okay. Und was schenken wir ihr?', task: 'Suggest a present so that she remembers the course (damit / um … zu).', need: [['Geschenk', 'buch|blumen|gutschein|album|foto|karte'], ['Zweck', 'damit|um ']], model: 'Ein Fotoalbum mit Bildern vom Kurs, damit sie sich an uns erinnert.' },
     { say: 'Perfekt. Fassen wir zusammen?', task: 'Sum up the plan.', need: [['Zusammenfassung', 'also|zusammengefasst'], ['Café', 'café|cafe'], ['Fotoalbum', 'album|foto']], model: 'Also: Wir feiern am letzten Kurstag im Café, jeder bringt etwas zu essen mit, und wir schenken ihr ein Fotoalbum.' }
+  ] },
+sc43: { level: 'B2', title: 'Im Meeting eine Entscheidung treffen', place: 'Teammeeting', setting: 'Ihr müsst entscheiden, welche Software im Projekt zum Einsatz kommt. Die Teamleiterin fragt dich.',
+  you: 'Mitarbeiter(in)', them: 'Frau Roth, Teamleiterin',
+  useful: ['Wir sollten auch … in Betracht ziehen.', '… kommt für mich nicht in Frage, weil …', 'Wir müssen bis … eine Entscheidung treffen.', 'Die Firma könnte … zur Verfügung stellen.'],
+  turns: [
+    { say: 'Wir haben zwei Angebote für die Software. Was denken Sie?', task: 'Say we should also consider a third option (in Betracht ziehen).', need: [['in Betracht ziehen', 'in betracht']], model: 'Ich finde, wir sollten auch eine dritte Lösung in Betracht ziehen.' },
+    { say: 'Welche denn?', task: 'Suggest an open-source solution and say the cheap offer is not an option (in Frage kommen).', need: [['in Frage', 'in frage'], ['Grund', 'weil|da |denn']], model: 'Eine Open-Source-Lösung. Das billige Angebot kommt für mich nicht in Frage, weil der Support fehlt.' },
+    { say: 'Gut. Aber wer kümmert sich um die Einführung?', task: 'Say the IT department could provide a person (zur Verfügung stellen).', need: [['zur Verfügung', 'zur verfügung|zur verfuegung']], model: 'Die IT-Abteilung könnte uns eine Person zur Verfügung stellen.' },
+    { say: 'Okay. Bis wann brauchen wir eine Entscheidung?', task: 'Say we must make the decision by Friday (eine Entscheidung treffen).', need: [['Entscheidung treffen', 'entscheidung treffen|entscheidung getroffen|entscheidung bis'], ['Termin', 'freitag|ende der woche|montag']], model: 'Wir sollten die Entscheidung bis Freitag treffen.' }
+  ] },
+sc44: { level: 'B2', title: 'Wo bleibt der Kollege?', place: 'Büro, kurz vor dem Meeting', setting: 'Dein Kollege Jonas ist nicht da, und das Meeting beginnt gleich. Ihr überlegt, was los sein könnte.',
+  you: 'Kollege / Kollegin', them: 'Mira',
+  useful: ['Er muss … haben.', 'Er dürfte … sein.', 'Er könnte … haben.', 'Er wird wohl …'],
+  turns: [
+    { say: 'Wo ist Jonas? Das Meeting fängt in fünf Minuten an.', task: 'Guess: he is probably stuck in traffic (dürfte).', need: [['dürfte', 'dürfte|duerfte'], ['Stau', 'stau|verkehr|unterwegs']], model: 'Er dürfte im Stau stehen.' },
+    { say: 'Aber er fährt doch immer mit der S-Bahn.', task: 'Guess: then the S-Bahn might have a delay (könnte).', need: [['könnte', 'könnte|koennte|kann'], ['Verspätung', 'verspätung|verspaetung|ausgefallen|streik']], model: 'Dann könnte die S-Bahn Verspätung haben.' },
+    { say: 'Hm, seine Jacke hängt aber schon hier!', task: 'Be almost sure: he must already be here (muss … sein).', need: [['muss', 'muss'], ['sein', 'sein']], model: 'Dann muss er schon im Haus sein.' },
+    { say: 'Ah, und sein Kalender zeigt: 9 Uhr, Raum 3.', task: 'Guess with Futur II: he will have confused the rooms.', need: [['wird', 'wird'], ['Futur II', 'verwechselt haben|vergessen haben|falsch|haben']], model: 'Er wird die Räume verwechselt haben. Ich schaue schnell in Raum 3.' }
+  ] },
+sc45: { level: 'B2', title: 'Neue Kolleginnen und Kollegen vorstellen', place: 'Willkommensrunde', setting: 'Ein neuer Werkstudent fragt dich, wer im Team was macht.',
+  you: 'Mitarbeiter(in)', them: 'Leon, Werkstudent',
+  useful: ['Das ist …, dessen / deren …', 'Wer Fragen zu … hat, …', 'Das ist alles, was …', 'Sie ist die Person, mit der …'],
+  turns: [
+    { say: 'Wer ist die Frau am Fenster?', task: 'Introduce her with deren (her project …).', need: [['deren', 'deren']], model: 'Das ist Frau Klein, deren Projekt gerade einen Preis gewonnen hat.' },
+    { say: 'Und der Mann daneben?', task: 'Introduce him with dessen.', need: [['dessen', 'dessen']], model: 'Das ist Herr Yilmaz, dessen Team die Software entwickelt.' },
+    { say: 'Wen frage ich, wenn mein Laptop nicht funktioniert?', task: 'Answer with wer … (der): whoever has IT problems calls …', need: [['wer', 'wer '], ['IT', 'it|technik|helpdesk|support']], model: 'Wer Probleme mit dem Laptop hat, ruft den IT-Support an.' },
+    { say: 'Danke, das hilft!', task: 'Say that is all you know so far (alles, was).', need: [['alles, was', 'alles was|alles, was']], model: 'Gern, das ist alles, was ich bisher weiß.' }
+  ] },
+sc46: { level: 'B2', title: 'Formelles Telefonat mit der Versicherung', place: 'Telefon, Versicherung', setting: 'Ein Sturm hat dein Fahrrad im Hof beschädigt. Du rufst bei deiner Hausratversicherung an.',
+  you: 'Versicherte(r)', them: 'Herr Sommer, Schadenabteilung',
+  useful: ['Ich rufe bezüglich … an.', 'Infolge des Sturms …', 'Laut meinem Vertrag …', 'Innerhalb welcher Frist …?'],
+  turns: [
+    { say: 'Schadenabteilung, Sommer. Wie kann ich helfen?', task: 'Say you are calling regarding damage (bezüglich).', need: [['bezüglich', 'bezüglich|bezueglich|wegen'], ['Schaden', 'schaden|beschädig|beschaedig']], model: 'Guten Tag, ich rufe bezüglich eines Schadens an meinem Fahrrad an.' },
+    { say: 'Was ist passiert?', task: 'Explain: as a result of the storm, a tree fell on it (infolge).', need: [['infolge', 'infolge|aufgrund|wegen'], ['Sturm', 'sturm|unwetter']], model: 'Infolge des Sturms ist ein Ast auf mein Fahrrad gefallen.' },
+    { say: 'Haben Sie Fotos vom Schaden?', task: 'Say yes and ask if it is covered according to your contract (laut).', need: [['laut', 'laut|gemäß|gemaess'], ['Vertrag', 'vertrag|police|versichert']], model: 'Ja. Ist das laut meinem Vertrag versichert?' },
+    { say: 'Ja, das ist abgedeckt. Schicken Sie uns bitte die Fotos und die Rechnung.', task: 'Ask within which period you must send them (innerhalb).', need: [['innerhalb', 'innerhalb|bis wann|frist']], model: 'Gern. Innerhalb welcher Frist muss ich die Unterlagen schicken?' }
+  ] },
+sc47: { level: 'B2', title: 'Feedbackgespräch mit der Chefin', place: 'Jahresgespräch', setting: 'In deinem Jahresgespräch sprichst du mit deiner Chefin über das letzte Jahr und deine Ziele.',
+  you: 'Mitarbeiter(in)', them: 'Frau Albrecht',
+  useful: ['Ich bin zufrieden mit …', 'Besonders stolz bin ich auf …', 'Ich habe großes Interesse an …', 'Ich wäre bereit zu …'],
+  turns: [
+    { say: 'Wie zufrieden sind Sie mit dem letzten Jahr?', task: 'Say you are mostly satisfied with your work (zufrieden mit).', need: [['zufrieden mit', 'zufrieden mit']], model: 'Ich bin insgesamt sehr zufrieden mit meiner Arbeit.' },
+    { say: 'Worauf sind Sie besonders stolz?', task: 'Name something you are proud of (stolz auf).', need: [['stolz auf', 'stolz auf|stolz bin ich auf|stolz']], model: 'Besonders stolz bin ich auf das Simulationsprojekt, das wir pünktlich abgeschlossen haben.' },
+    { say: 'Und was möchten Sie im nächsten Jahr machen?', task: 'Say you are very interested in a new area (Interesse an).', need: [['Interesse an', 'interesse an|interessiert an']], model: 'Ich habe großes Interesse an Projekten mit Wärmepumpen.' },
+    { say: 'Dafür bräuchten Sie aber eine Weiterbildung.', task: 'Say you would be ready for it (bereit zu).', need: [['bereit', 'bereit']], model: 'Dazu wäre ich gern bereit, auch am Wochenende.' }
+  ] },
+sc48: { level: 'B2', title: 'Beschwerde: Der Internetanschluss funktioniert nicht', place: 'Telefon, Kundenservice', setting: 'Seit einer Woche funktioniert dein Internet zu Hause kaum. Du arbeitest im Homeoffice und beschwerst dich.',
+  you: 'Kunde / Kundin', them: 'Frau Weiß, Kundenservice',
+  useful: ['Ich wende mich an Sie, weil …', 'Das hat zur Folge, dass …', 'Ich erwarte, dass …', 'Ansonsten sehe ich mich gezwungen, …'],
+  turns: [
+    { say: 'Kundenservice, Weiß. Was kann ich für Sie tun?', task: 'Say you are calling because your internet has hardly worked for a week.', need: [['seit', 'seit'], ['Internet', 'internet|anschluss|verbindung']], model: 'Guten Tag, ich rufe an, weil mein Internet seit einer Woche kaum funktioniert.' },
+    { say: 'Das tut mir leid. Haben Sie den Router schon neu gestartet?', task: 'Say yes, several times, and explain the consequence for your work (Das hat zur Folge, dass …).', need: [['ja', 'ja|mehrmals|schon'], ['Folge', 'zur folge|deshalb|dadurch|deswegen']], model: 'Ja, mehrmals. Das hat zur Folge, dass ich im Homeoffice nicht arbeiten kann.' },
+    { say: 'Ein Techniker könnte in zwei Wochen kommen.', task: 'Say that is too late and demand a faster solution politely but clearly.', need: [['zu spät', 'zu spät|zu spaet|zu lange'], ['Forderung', 'erwarte|bitte sie|muss|schneller|diese woche']], model: 'Das ist zu spät. Ich erwarte, dass das Problem noch diese Woche gelöst wird.' },
+    { say: 'Ich schaue, was ich tun kann. Möchten Sie noch etwas sagen?', task: 'Ask for a reduction of this month\'s fee (Gutschrift / Erstattung).', need: [['Gutschrift', 'gutschrift|erstatt|reduz|preisminderung|zurück'], ['Monat', 'monat|woche|zeit']], model: 'Ja, ich bitte um eine Gutschrift für die Zeit ohne Internet.' }
+  ] },
+sc49: { level: 'B2', title: 'Meinung vertreten: Vier-Tage-Woche', place: 'Diskussion mit einer Kollegin', setting: 'In der Mittagspause diskutiert ihr, ob eure Firma die Vier-Tage-Woche einführen sollte.',
+  you: 'Du', them: 'Sophie',
+  useful: ['Ich bin der Ansicht, dass …', 'Dafür spricht, dass …', 'Dagegen spricht allerdings, dass …', 'Zusammenfassend …'],
+  turns: [
+    { say: 'Was hältst du eigentlich von der Vier-Tage-Woche?', task: 'Give your opinion (Ich bin der Ansicht, dass …).', need: [['Ansicht / Meinung', 'ansicht|meiner meinung|ich finde|ich halte']], model: 'Ich bin der Ansicht, dass sie für viele Teams gut funktionieren würde.' },
+    { say: 'Warum?', task: 'Give an argument for it (Dafür spricht, dass …).', need: [['dafür', 'dafür spricht|ein argument|vorteil']], model: 'Dafür spricht, dass die Leute motivierter und seltener krank sind.' },
+    { say: 'Aber unsere Kunden erwarten, dass wir jeden Tag erreichbar sind.', task: 'Accept the counter-argument (Dagegen spricht allerdings …).', need: [['Gegenargument', 'dagegen|allerdings|zwar|stimmt']], model: 'Das stimmt. Dagegen spricht allerdings, dass wir am Freitag nicht erreichbar wären.' },
+    { say: 'Und was wäre dann die Lösung?', task: 'Sum up with a compromise (Zusammenfassend …).', need: [['Zusammenfassung', 'zusammenfassend|alles in allem|also'], ['Kompromiss', 'abwechselnd|wechsel|dienst|kompromiss']], model: 'Zusammenfassend würde ich sagen: Vier-Tage-Woche ja, aber mit einem wechselnden Freitagsdienst.' }
+  ] },
+sc50: { level: 'B2', title: 'Präsentation: Mein Arbeitsplatz der Zukunft', place: 'Präsentation im Kurs', setting: 'Du hältst eine kurze Präsentation über das Thema „Wie arbeiten wir in zehn Jahren?“',
+  you: 'Vortragende(r)', them: 'Kursleiterin',
+  useful: ['In meiner Präsentation geht es um …', 'Ich habe sie in drei Teile gegliedert.', 'Damit komme ich zum nächsten Punkt.', 'Vielen Dank für Ihre Aufmerksamkeit.'],
+  turns: [
+    { say: 'Bitte, Sie können anfangen.', task: 'Open: say what your presentation is about.', need: [['Thema', 'geht es um|möchte ihnen|moechte ihnen|spreche über|spreche ueber']], model: 'In meiner Präsentation geht es um die Frage, wie wir in zehn Jahren arbeiten.' },
+    { say: '(Die Gruppe hört zu.)', task: 'Give the structure in three parts.', need: [['gegliedert / Teile', 'gegliedert|drei teile|zuerst'], ['Reihenfolge', 'dann|danach|zum schluss']], model: 'Ich habe meine Präsentation in drei Teile gegliedert: zuerst die Technik, dann die Arbeitszeit und zum Schluss meine Meinung.' },
+    { say: '(Sie haben den ersten Teil beendet.)', task: 'Move on to the next point.', need: [['Übergang', 'nächsten punkt|naechsten punkt|kommen wir|komme ich']], model: 'Damit komme ich zum nächsten Punkt: der Arbeitszeit.' },
+    { say: '(Sie sind fertig.)', task: 'Summarise in one sentence and thank the audience.', need: [['Zusammenfassung', 'zusammen|kurz gesagt|insgesamt'], ['Dank', 'dank|aufmerksamkeit']], model: 'Ich fasse kurz zusammen: Wir werden flexibler und digitaler arbeiten. Vielen Dank für Ihre Aufmerksamkeit.' }
+  ] },
+sc51: { level: 'B2', title: 'Problemlösung: Teamevent mit kleinem Budget', place: 'Planungsgespräch', setting: 'Ihr sollt ein Teamevent für 20 Personen planen. Das Budget ist nur 300 Euro.',
+  you: 'Teilnehmer(in) A', them: 'Teilnehmer(in) B',
+  useful: ['Was halten Sie davon, wenn …?', 'Das sehe ich etwas anders, weil …', 'Wie wäre es, wenn …?', 'Dann machen wir es so: …'],
+  turns: [
+    { say: 'Wir haben nur 300 Euro für 20 Leute. Was machen wir?', task: 'Make a suggestion (Was halten Sie davon, wenn …?).', need: [['Vorschlag', 'was halten sie davon|wie wäre es|wie waere es|ich schlage']], model: 'Was halten Sie davon, wenn wir im Park grillen?' },
+    { say: 'Grillen im Dezember? Es ist doch viel zu kalt.', task: 'Admit it and suggest something indoors.', need: [['Zustimmung', 'stimmt|recht|gut|guter punkt'], ['Alternative', 'drinnen|bowling|kochen|büro|buero|raum|escape']], model: 'Da haben Sie recht. Wie wäre es dann mit einem Kochabend im Büro?' },
+    { say: 'Hm, aber dann müssen wir alles selbst organisieren.', task: 'Disagree politely and give a reason.', need: [['Widerspruch', 'sehe ich|anders|allerdings|aber'], ['Grund', 'weil|denn|da ']], model: 'Das sehe ich etwas anders, weil das gemeinsame Kochen ja schon das Event ist.' },
+    { say: 'Okay, Sie haben mich überzeugt.', task: 'Agree on the result and say who does what.', need: [['Einigung', 'dann machen wir|also|einigen'], ['Aufgabe', 'ich |sie |übernehme|uebernehme|kümmere|kuemmere']], model: 'Dann machen wir es so: Ich kümmere mich um den Einkauf, und Sie verschicken die Einladung.' }
   ] }
 };
