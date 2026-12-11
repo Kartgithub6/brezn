@@ -816,7 +816,9 @@ function wordsHtml() {
 /* ---------- speech ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let deVoice = null;
-function pickVoice() { try { const vs = speechSynthesis.getVoices(); deVoice = vs.find(v => /^de(-|_)DE/i.test(v.lang) && /google|natural|premium|enhanced/i.test(v.name)) || vs.find(v => /^de/i.test(v.lang)) || null; } catch (e) { } }
+const voiceScore = v => (/natural|neural|online/i.test(v.name) ? 40 : 0) + (/premium|enhanced/i.test(v.name) ? 30 : 0) + (/google/i.test(v.name) ? 20 : 0) + (/^de(-|_)DE/i.test(v.lang) ? 5 : 0);
+const deVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)).sort((x, y) => voiceScore(y) - voiceScore(x)); } catch (e) { return []; } };
+function pickVoice() { deVoice = deVoices()[0] || null; }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
 function speak(text, rate) {
   try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/\+ (Akk|Dat)/g, '')); u.lang = 'de-DE'; u.rate = rate || 0.95; if (deVoice) u.voice = deVoice; speechSynthesis.speak(u); } catch (e) { }
@@ -825,7 +827,7 @@ function playDialog(lines) {
   try {
     if (!window.speechSynthesis) { toast('Dein Browser kann keinen Text vorlesen.'); return; }
     speechSynthesis.cancel();
-    const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)), who = [];
+    const vs = deVoices(), who = [];
     lines.forEach(([w, line]) => {
       let k = who.indexOf(w); if (k < 0) { who.push(w); k = who.length - 1; }
       const u = new SpeechSynthesisUtterance(line); u.lang = 'de-DE'; u.rate = 0.95;
@@ -842,18 +844,28 @@ function judge(turn, said) {
 }
 
 /* ---------- speaking scenes ---------- */
+var speakTab = 'alltag';
 function vSpeakList() {
-  const ids = Object.keys(SC);
+  const tabs = [['alltag', 'Alltag'], ['beruf', 'Beruf'], ['pruefung', 'Prüfung'], ['alle', 'Alle']];
+  const ids = Object.keys(SC).filter(id => speakTab === 'alle' || (SC[id].cat || 'beruf') === speakTab);
+  const byLv = ['A1', 'A2', 'B1', 'B2'].map(lv => [lv, ids.filter(id => SC[id].level === lv)]).filter(([, l]) => l.length);
+  const row = id => { const s = SC[id], it = 'P:' + id, done = itemDone(it), d = itemDay[it] && DAYS.find(x => x.n === itemDay[it]), lock = d && gateFor(d);
+    return `<li><a class="item k-P${done ? ' done' : ''}" href="#speak-${id}"><span class="ic">${done ? '✓' : lock ? '🔒' : s.dialog ? '🎧' : 'S'}</span><span><span class="t">${esc(s.title)}</span><br><span class="s">${esc(s.place)}${s.dialog ? ' · mit Hörbeispiel' : ''}${itemDay[it] ? ' · Tag ' + itemDay[it] : ''}</span></span>${itemScore(it)}</a></li>`; };
   return `<section class="page"><h1>Sprechen</h1>
-    <p class="muted">Rollenspiele für den Alltag. Dein Gegenüber spricht (Ton an!), du antwortest laut. Die App prüft, ob du das Wichtige gesagt hast, und zeigt dir eine Musterantwort.</p>
+    <p class="muted">Echte Situationen zum Üben. Bei 🎧 hörst du zuerst ein Beispielgespräch, dann sprichst du selbst. Dein Gegenüber spricht (Ton an!), du antwortest laut — die App prüft, ob du das Wichtige gesagt hast.</p>
     ${SR ? '' : '<p class="notice red small">Dein Browser kann keine Sprache erkennen (z. B. Firefox). Nutze Chrome oder Edge — oder tippe deine Antworten.</p>'}
-    <ul class="items">${ids.map(id => { const s = SC[id], it = 'P:' + id, done = itemDone(it); return `<li><a class="item k-P${done ? ' done' : ''}" href="#speak-${id}"><span class="ic">${done ? '✓' : 'S'}</span><span><span class="t">${esc(s.title)}</span><br><span class="s">${esc(s.level + ' · ' + s.place)}${itemDay[it] ? ' · Tag ' + itemDay[it] : ''}</span></span>${itemScore(it)}</a></li>`; }).join('')}</ul></section>`;
+    <div class="seg" role="tablist" style="margin:12px 0 4px">${tabs.map(([k, t]) => `<button type="button" role="tab" data-sptab="${k}" aria-selected="${speakTab === k}">${t} <span class="muted small">${Object.keys(SC).filter(id => k === 'alle' || (SC[id].cat || 'beruf') === k).length}</span></button>`).join('')}</div>
+    ${byLv.map(([lv, l]) => `<h2 class="lvh">${lvBadge(lv)}</h2><ul class="items">${l.map(row).join('')}</ul>`).join('')}</section>`;
 }
 function vSpeak(id) {
   const s = SC[id]; if (!s) return vMissing();
   return crumbs('P:' + id, 'Sprechen') + `<section class="page">
     <div class="spread"><h1 style="margin:0">${esc(s.title)}</h1>${lvBadge(s.level)}</div>
     <div class="scene"><b>${esc(s.place)}</b> — ${esc(s.setting)}<br><span class="small">Du bist: <b>${esc(s.you)}</b> · Dein Gegenüber: <b>${esc(s.them)}</b></span></div>
+    ${s.dialog ? `<div class="listen1"><h2 style="margin-top:0">1. Erst zuhören</h2><p class="small muted">Ein Beispielgespräch in dieser Situation. Hör es so oft, wie du willst — tippe auf einen Satz, um nur ihn zu hören.</p>
+      <div class="row"><button type="button" class="btn" data-dlg>▶ Gespräch anhören</button><button type="button" class="btn ghost" data-dlg-stop>■ Stopp</button></div>
+      <details class="transcript"><summary>Mitlesen</summary>${s.dialog.map(([w, l]) => `<p><button type="button" class="say tline" data-say="${esc(l)}"><b>${esc(w)}:</b> ${esc(l)}</button></p>`).join('')}</details></div>
+      <h2>2. Jetzt du</h2>` : ''}
     ${s.useful ? `<details><summary class="small" style="cursor:pointer;min-height:36px">Nützliche Sätze</summary><ul class="small">${s.useful.map(u => `<li>${hl(u)}</li>`).join('')}</ul></details>` : ''}
     <div class="chat" data-chat></div>
     <div data-turn></div>
@@ -861,6 +873,7 @@ function vSpeak(id) {
 }
 function mountSpeak(id) {
   const s = SC[id], chat = $app.querySelector('[data-chat]'), box = $app.querySelector('[data-turn]');
+  const dl = $app.querySelector('[data-dlg]'); if (dl) { dl.onclick = () => playDialog(s.dialog); $app.querySelector('[data-dlg-stop]').onclick = () => { try { speechSynthesis.cancel(); } catch (e) { } }; }
   let i = 0; const results = [];
   let rec = null, listening = false, heard = '';
   function bubble(who, text, label) { chat.insertAdjacentHTML('beforeend', `<div class="bub ${who}"><span class="who-l">${esc(label)}</span>${esc(text)}${who === 'them' ? ` <button type="button" class="say" data-say="${esc(text)}" aria-label="Nochmal anhören">Hören</button>` : ''}</div>`); }
@@ -1078,7 +1091,7 @@ function route() {
   }
   else if ((m = /^vocab-([\w-]+)$/.exec(h))) { $app.innerHTML = vVocab(m[1]); if (V[m[1]]) mountVocab(m[1]); }
   else if (h === 'cards' || h === 'cards-words') { const tab = h === 'cards-words' ? 'words' : 'review'; $app.innerHTML = vCards(tab); mountCards(tab); nav = 'cards'; }
-  else if (h === 'speak') { $app.innerHTML = vSpeakList(); nav = 'speak'; }
+  else if (h === 'speak') { $app.innerHTML = vSpeakList(); nav = 'speak'; $app.querySelectorAll('[data-sptab]').forEach(b => b.onclick = () => { speakTab = b.dataset.sptab; route(); }); }
   else if ((m = /^speak-([\w-]+)$/.exec(h))) { $app.innerHTML = vSpeak(m[1]); nav = 'speak'; if (SC[m[1]]) mountSpeak(m[1]); }
   else if ((m = /^write-(\d+)$/.exec(h))) $app.innerHTML = vWrite(m[1]);
   else if ((m = /^listen-(\d+)$/.exec(h))) $app.innerHTML = vListen(m[1]);

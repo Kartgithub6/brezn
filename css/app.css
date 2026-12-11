@@ -295,3 +295,7 @@ textarea{width:100%;min-height:120px;padding:12px;border:1px solid var(--edge);b
 .timer{position:sticky;top:64px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .timer b{font-variant-numeric:tabular-nums;font-size:18px}.timer.warn{background:color-mix(in srgb,#d6453d 14%,var(--card));border-color:color-mix(in srgb,#d6453d 45%,transparent)}.timer.over b{color:#c0392b}
 .mile-strip.sunday{background:color-mix(in srgb,var(--sky) 12%,var(--card));border-color:color-mix(in srgb,var(--sky) 40%,transparent)}
+.listen1{margin:14px 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--sky) 8%,var(--card));border:1px solid color-mix(in srgb,var(--sky) 30%,transparent)}
+.tline{display:block;text-align:left;width:100%;background:none;border:0;font:inherit;color:var(--ink);padding:4px 0;cursor:pointer}.tline:hover{color:var(--sky)}
+.lvh{margin:18px 0 6px}
+.seg [aria-selected=true] .muted{color:inherit;opacity:.85}
